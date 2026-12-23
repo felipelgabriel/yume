@@ -203,10 +203,11 @@ enum Bridge {
           hasVideo: !!vd.video_id && !!av && (av.hasAttribute('selected-item-has-video') || !av.hasAttribute('toggle-disabled')),
           index, repeat: q?.repeatMode || 'NONE', shuffle: !!q?.shuffleEnabled,
           codec: vd.video_id ? (p.getStatsForNerds?.().codecs || '') : '' };
-        const a = JSON.stringify(state); if (a !== lastState) { lastState = a; post(state); }
         const list = items.map(r => ({ videoID: r?.videoId || '', title: text(r?.title), artist: text(r?.shortBylineText),
           artwork: thumb(r), duration: text(r?.lengthText) }));
+        // A fila vai antes do estado: a posição só faz sentido na lista nova.
         const b = JSON.stringify(list); if (b !== lastQueue) { lastQueue = b; post({ type: 'queue', items: list }); }
+        const a = JSON.stringify(state); if (a !== lastState) { lastState = a; post(state); }
       }
       setInterval(tick, 500);
     })();

@@ -4,13 +4,22 @@ import SwiftUI
 struct NowPanel: View {
     private enum Tab: String, CaseIterable { case queue = "Fila", lyrics = "Letra", related = "Relacionadas" }
     @Environment(AppModel.self) private var model
+    var width = PanelWidth.standard
     @State private var tab = Tab.queue
 
     var body: some View {
+        GeometryReader { geo in
+            // A capa acompanha a largura, mas deixa lugar para a fila.
+            content(cover: min(width - 84, max(200, geo.size.height * 0.4)))
+        }
+        .background { GlowBackground(base: .yumePanel, at: .bottomTrailing, strength: 0.16) }
+    }
+
+    private func content(cover: CGFloat) -> some View {
         let p = model.playback
-        VStack(spacing: 0) {
+        return VStack(spacing: 0) {
             Button { model.openNowPlaying() } label: {
-                Artwork(url: p.artwork, size: 232).shadow(color: .black.opacity(0.35), radius: 14, y: 8)
+                Artwork(url: p.artwork, size: cover, loadSize: 436).shadow(color: .black.opacity(0.35), radius: 14, y: 8)
             }
             .buttonStyle(.plain).help("Abrir Tocando agora").accessibilityLabel("Abrir Tocando agora")
             .padding(.top, 34).padding(.bottom, 16)
@@ -40,7 +49,6 @@ struct NowPanel: View {
             .frame(maxHeight: .infinity)
         }
         .padding(.horizontal, 18)
-        .background { GlowBackground(base: .yumePanel, at: .bottomTrailing, strength: 0.16) }
     }
 
     private var tabs: some View {
@@ -49,6 +57,7 @@ struct NowPanel: View {
                 Button { tab = t } label: {
                     VStack(spacing: 8) {
                         Text(t.rawValue).font(.system(size: 13, weight: tab == t ? .semibold : .regular))
+                            .lineLimit(1).minimumScaleFactor(0.8)
                             .foregroundStyle(tab == t ? .primary : .secondary)
                         Rectangle().fill(tab == t ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary.opacity(0.1)))
                             .frame(height: tab == t ? 2 : 1).frame(height: 2, alignment: .bottom)

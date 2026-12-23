@@ -1,8 +1,13 @@
 <p align="center">
-  <img src="Yume/Assets.xcassets/AppIcon.appiconset/yume-256.png" width="128" alt="Ícone do Yume">
+  <img src="Yume/Assets.xcassets/AppIcon.appiconset/yume-256.png" width="140" alt="Ícone do Yume">
 </p>
 
-<h1 align="center">Yume</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-escuro.png">
+    <img src="docs/logo-claro.png" width="260" alt="Yume">
+  </picture>
+</h1>
 
 <p align="center">Um cliente nativo do YouTube Music para macOS, feito em SwiftUI.</p>
 
@@ -17,7 +22,7 @@
 - **Sua conta e sua biblioteca:** playlists, artistas, álbuns, músicas curtidas, histórico e músicas enviadas.
 - **Mesmo áudio do site:** a música toca no player oficial do YouTube Music, e o app mostra o formato recebido.
 - **Tocando agora:** capa ou vídeo, letra, fila e detalhes da música.
-- **Painel lateral:** fila, letra e músicas relacionadas sempre à mão.
+- **Painel lateral:** fila, letra e músicas relacionadas sempre à mão, com largura ajustável: arraste a borda.
 - **Busca** com filtros, aleatório, repetir, curtir e criação de playlists.
 - **Miniplayer** flutuante.
 - **Aparência:** modo claro, escuro ou do sistema, e cor de destaque à escolha.

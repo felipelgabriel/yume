@@ -117,6 +117,8 @@ final class AppModel {
     var query = ""
     var playlists: [MusicItem] = []
     var showPanel = true
+    /// Largura escolhida para o painel direito; a tela ainda aplica o limite da janela.
+    var panelWidth = PanelWidth.standard
     /// Preferência da pessoa; só vale quando a faixa tem vídeo.
     var wantsVideo = false
     var alert: String?
@@ -128,10 +130,16 @@ final class AppModel {
     /// `fixedVolume` ignora o volume salvo; os testes usam zero.
     init(engine: WebEngine? = nil, fixedVolume: Double? = nil) {
         self.fixedVolume = fixedVolume
+        if fixedVolume == nil, let saved = UserDefaults.standard.object(forKey: "panelWidth") as? Double { panelWidth = saved }
         self.engine = engine ?? WebEngine()
         self.engine.onMessage = { [weak self] in self?.receive($0) }
         self.engine.onSession = { [weak self] in self?.session($0) }
         self.engine.start()
+    }
+
+    /// Os testes não gravam por cima da preferência da pessoa.
+    func savePanelWidth() {
+        if fixedVolume == nil { UserDefaults.standard.set(Double(panelWidth), forKey: "panelWidth") }
     }
 
     private func session(_ loggedIn: Bool) {

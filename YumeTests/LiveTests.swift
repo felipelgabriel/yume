@@ -129,8 +129,9 @@ final class LiveTests: XCTestCase {
             XCTAssertGreaterThan(m.playback.time, 30, "a música recomeçou")
             m.next()
             try await wait("próxima em ordem") { m.playback.videoID == order[i + 1] && m.playback.index == i + 1 }
+            let ordered = m.queue.map(\.videoID)
             m.engine.command("shuffle")
-            try await wait("embaralhar de novo") { m.playback.shuffle && m.playback.index == 0 && m.queue[safe: 1]?.videoID != order[i + 2] }
+            try await wait("embaralhar de novo") { m.playback.shuffle && m.playback.index == 0 && m.queue.map(\.videoID) != ordered }
             let follow = m.queue[1].videoID
             try await wait("tocando") { m.playback.isPlaying && m.playback.duration > 60 }
             m.next()

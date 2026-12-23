@@ -32,6 +32,14 @@ final class SnapshotTests: XCTestCase {
         for _ in 0..<100 where !m.playback.isPlaying || m.queue.count < 5 { try await Task.sleep(for: .milliseconds(100)) }
         XCTAssertTrue(m.playback.isPlaying)
         try await shoot("1-inicio")
+        m.panelWidth = PanelWidth.range.upperBound
+        try await shoot("8-painel-largo")
+        win.setContentSize(NSSize(width: 1080, height: 600))
+        try await shoot("9-painel-janela-minima")
+        win.setContentSize(NSSize(width: 1440, height: 860))
+        m.panelWidth = PanelWidth.range.lowerBound
+        try await shoot("10-painel-estreito")
+        m.panelWidth = PanelWidth.standard
         m.path = [.browse(id: id, params: nil, title: "Playlist")]
         try await shoot("2-playlist")
         m.goBack()

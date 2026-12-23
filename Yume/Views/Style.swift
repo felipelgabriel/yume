@@ -32,8 +32,8 @@ struct GlowBackground: View {
 
 struct YumeLogo: View {
     var body: some View {
-        HStack(spacing: 9) {
-            Image("YumeSymbol").resizable().scaledToFit().frame(height: 32)
+        HStack(spacing: 11) {
+            Image("YumeSymbol").resizable().interpolation(.high).scaledToFit().frame(height: 34)
             Image("YumeWordmark").resizable().scaledToFit().frame(height: 23).foregroundStyle(.primary)
         }
         .accessibilityElement(children: .ignore).accessibilityLabel("Yume")

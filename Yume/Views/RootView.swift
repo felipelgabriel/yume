@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    private let sidebar: CGFloat = 236
 
     var body: some View {
         GeometryReader { geo in
@@ -10,7 +11,7 @@ struct RootView: View {
             let panel = model.showPanel && wide && !model.isShowingNowPlaying
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
-                    Sidebar().frame(width: 236)
+                    Sidebar().frame(width: sidebar)
                     VStack(spacing: 0) {
                         TopBar()
                         pages
@@ -18,8 +19,10 @@ struct RootView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.yumeMain)
                     if panel {
-                        Rectangle().fill(.primary.opacity(0.08)).frame(width: 1)
-                        NowPanel().frame(width: 316)
+                        let fit = { PanelWidth.fit($0, window: geo.size.width, sidebar: sidebar) }
+                        let width = fit(model.panelWidth)
+                        PanelResizer(width: width, fit: fit).zIndex(1)
+                        NowPanel(width: width).frame(width: width)
                     }
                 }
                 if !model.isShowingNowPlaying {

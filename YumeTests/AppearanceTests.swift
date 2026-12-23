@@ -18,6 +18,15 @@ final class AppearanceTests: XCTestCase {
         }
     }
 
+    func testPanelWidthStaysWithinLimits() {
+        func fit(_ w: CGFloat, _ window: CGFloat) -> CGFloat { PanelWidth.fit(w, window: window, sidebar: 236) }
+        XCTAssertEqual(fit(316, 1440), 316)
+        XCTAssertEqual(fit(50, 1440), 270)
+        XCTAssertEqual(fit(900, 1440), 520)
+        XCTAssertEqual(fit(520, 1080), 323)
+        XCTAssertGreaterThanOrEqual(1080 - 236 - 1 - fit(520, 1080), PanelWidth.pages)
+    }
+
     func testThemeAppliesToWholeApp() {
         let before = NSApplication.shared.appearance
         defer { NSApplication.shared.appearance = before }

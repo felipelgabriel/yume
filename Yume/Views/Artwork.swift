@@ -10,9 +10,11 @@ struct Artwork: View {
     let url: URL?
     var size: CGFloat
     var circle = false
+    /// Tamanho fixo para baixar, quando `size` muda ao vivo.
+    var loadSize: CGFloat?
     @State private var image: NSImage?
 
-    private var source: URL? { url?.artwork(Int(size * 2)) }
+    private var source: URL? { url?.artwork(Int((loadSize ?? size) * 2)) }
 
     var body: some View {
         ZStack {
