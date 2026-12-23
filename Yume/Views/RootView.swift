@@ -1,0 +1,92 @@
+import SwiftUI
+
+struct RootView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        GeometryReader { geo in
+            // Em janelas estreitas o conteúdo tem prioridade sobre o painel.
+            let wide = geo.size.width >= 1080
+            let panel = model.showPanel && wide && !model.isShowingNowPlaying
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    Sidebar().frame(width: 236)
+                    VStack(spacing: 0) {
+                        TopBar()
+                        pages
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.yumeMain)
+                    if panel {
+                        Rectangle().fill(.primary.opacity(0.08)).frame(width: 1)
+                        NowPanel().frame(width: 316)
+                    }
+                }
+                if !model.isShowingNowPlaying {
+                    Rectangle().fill(.primary.opacity(0.12)).frame(height: 1)
+                    PlayerBar(showsProgress: !panel, wide: wide)
+                }
+            }
+        }
+        .ignoresSafeArea(.container, edges: .top)
+        .frame(minWidth: 900, minHeight: 600)
+        .alert("Não deu certo", isPresented: Binding(get: { model.alert != nil }, set: { if !$0 { model.alert = nil } })) {
+            Button("OK") {}
+        } message: { Text(model.alert ?? "") }
+    }
+
+    private var pages: some View {
+        @Bindable var model = model
+        return NavigationStack(path: $model.path) {
+            content
+                .modifier(PlainTitleBar())
+                .navigationDestination(for: Route.self) { route in
+                    if case .browse(let id, let params, let title) = route {
+                        PageView(browseID: id, params: params, fallbackTitle: title)
+                            .navigationBarBackButtonHidden()
+                            .modifier(PlainTitleBar())
+                            .background(Color.yumeMain)
+                    }
+                }
+        }
+    }
+
+    private var content: some View {
+        let item = model.selection ?? .home
+        return Group {
+            if item == .nowPlaying {
+                NowPlayingView()
+            } else if item == .search {
+                SearchView()
+            } else if item.needsAccount && model.signedIn == false {
+                SignInPrompt(title: item.title)
+            } else if let id = item.browseID {
+                PageView(browseID: id, params: nil, fallbackTitle: item.title, isHome: item == .home).id(item)
+            }
+        }
+        .background(Color.yumeMain)
+    }
+}
+
+/// Tira título e fundo da barra do sistema. Esconder a barra inteira levaria junto fechar, minimizar e maximizar.
+private struct PlainTitleBar: ViewModifier {
+    func body(content: Content) -> some View {
+        content.toolbar(removing: .title).toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+    }
+}
+
+struct SignInPrompt: View {
+    @Environment(AppModel.self) private var model
+    var title: String
+    var body: some View {
+        ContentUnavailableView {
+            Label("Entre para ver sua biblioteca", systemImage: "person.crop.circle")
+        } description: {
+            Text("O login é feito na página do Google. O app não vê sua senha.")
+        } actions: {
+            Button("Entrar com o Google") { model.engine.showSignIn() }.buttonStyle(.borderedProminent)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .navigationTitle(title)
+    }
+}

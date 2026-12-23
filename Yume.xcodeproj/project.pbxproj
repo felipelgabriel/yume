@@ -1,0 +1,305 @@
+// !$*UTF8*$!
+{
+	"archiveVersion" = "1";
+	"classes" = {
+	};
+	"objectVersion" = "77";
+	"objects" = {
+		"A10000000000000000000003" = {
+			"isa" = "PBXFileReference";
+			"explicitFileType" = "wrapper.application";
+			"includeInIndex" = "0";
+			"path" = "Yume.app";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"A10000000000000000000004" = {
+			"isa" = "PBXFileReference";
+			"explicitFileType" = "wrapper.cfbundle";
+			"includeInIndex" = "0";
+			"path" = "YumeTests.xctest";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"A1000000000000000000000A" = {
+			"isa" = "PBXFileSystemSynchronizedBuildFileExceptionSet";
+			"membershipExceptions" = (
+				"Yume.entitlements",
+			);
+			"target" = "A10000000000000000000001";
+		};
+		"A10000000000000000000005" = {
+			"isa" = "PBXFileSystemSynchronizedRootGroup";
+			"path" = "Yume";
+			"sourceTree" = "<group>";
+			"exceptions" = (
+				"A1000000000000000000000A",
+			);
+		};
+		"A10000000000000000000006" = {
+			"isa" = "PBXFileSystemSynchronizedRootGroup";
+			"path" = "YumeTests";
+			"sourceTree" = "<group>";
+		};
+		"A10000000000000000000007" = {
+			"isa" = "PBXGroup";
+			"children" = (
+				"A10000000000000000000003",
+				"A10000000000000000000004",
+			);
+			"name" = "Products";
+			"sourceTree" = "<group>";
+		};
+		"A10000000000000000000008" = {
+			"isa" = "PBXGroup";
+			"children" = (
+				"A10000000000000000000005",
+				"A10000000000000000000006",
+				"A10000000000000000000007",
+			);
+			"sourceTree" = "<group>";
+		};
+		"A1000000000000000000000B" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Debug";
+			"buildSettings" = {
+				"SDKROOT" = "macosx";
+				"MACOSX_DEPLOYMENT_TARGET" = "26.0";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"CODE_SIGN_IDENTITY" = "-";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"ALWAYS_SEARCH_USER_PATHS" = "NO";
+				"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"ENABLE_TESTABILITY" = "YES";
+				"ONLY_ACTIVE_ARCH" = "YES";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
+			};
+		};
+		"A1000000000000000000000C" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Release";
+			"buildSettings" = {
+				"SDKROOT" = "macosx";
+				"MACOSX_DEPLOYMENT_TARGET" = "26.0";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"CODE_SIGN_IDENTITY" = "-";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"ALWAYS_SEARCH_USER_PATHS" = "NO";
+				"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
+				"SWIFT_COMPILATION_MODE" = "wholemodule";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+			};
+		};
+		"A1000000000000000000000D" = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				"A1000000000000000000000B",
+				"A1000000000000000000000C",
+			);
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+		};
+		"A1000000000000000000000E" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Debug";
+			"buildSettings" = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "app.sintonia.mac";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"MARKETING_VERSION" = "0.1";
+				"CURRENT_PROJECT_VERSION" = "1";
+				"CODE_SIGN_ENTITLEMENTS" = "Yume/Yume.entitlements";
+				"ENABLE_HARDENED_RUNTIME" = "NO";
+				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.music";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Yume";
+			};
+		};
+		"A1000000000000000000000F" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Release";
+			"buildSettings" = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "app.sintonia.mac";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"MARKETING_VERSION" = "0.1";
+				"CURRENT_PROJECT_VERSION" = "1";
+				"CODE_SIGN_ENTITLEMENTS" = "Yume/Yume.entitlements";
+				"ENABLE_HARDENED_RUNTIME" = "YES";
+				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.music";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Yume";
+			};
+		};
+		"A10000000000000000000010" = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				"A1000000000000000000000E",
+				"A1000000000000000000000F",
+			);
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+		};
+		"A10000000000000000000011" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Debug";
+			"buildSettings" = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "app.sintonia.mac.tests";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"TEST_HOST" = "$(BUILT_PRODUCTS_DIR)/Yume.app/Contents/MacOS/Yume";
+				"BUNDLE_LOADER" = "$(TEST_HOST)";
+			};
+		};
+		"A10000000000000000000012" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Release";
+			"buildSettings" = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "app.sintonia.mac.tests";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"TEST_HOST" = "$(BUILT_PRODUCTS_DIR)/Yume.app/Contents/MacOS/Yume";
+				"BUNDLE_LOADER" = "$(TEST_HOST)";
+			};
+		};
+		"A10000000000000000000013" = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				"A10000000000000000000011",
+				"A10000000000000000000012",
+			);
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+		};
+		"A10000000000000000000014" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"A10000000000000000000015" = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"A10000000000000000000016" = {
+			"isa" = "PBXResourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"A10000000000000000000001" = {
+			"isa" = "PBXNativeTarget";
+			"name" = "Yume";
+			"productName" = "Yume";
+			"productReference" = "A10000000000000000000003";
+			"productType" = "com.apple.product-type.application";
+			"buildConfigurationList" = "A10000000000000000000010";
+			"buildPhases" = (
+				"A10000000000000000000014",
+				"A10000000000000000000015",
+				"A10000000000000000000016",
+			);
+			"buildRules" = (
+			);
+			"dependencies" = (
+			);
+			"fileSystemSynchronizedGroups" = (
+				"A10000000000000000000005",
+			);
+		};
+		"A10000000000000000000017" = {
+			"isa" = "PBXContainerItemProxy";
+			"containerPortal" = "A10000000000000000000009";
+			"proxyType" = "1";
+			"remoteGlobalIDString" = "A10000000000000000000001";
+			"remoteInfo" = "Yume";
+		};
+		"A10000000000000000000018" = {
+			"isa" = "PBXTargetDependency";
+			"target" = "A10000000000000000000001";
+			"targetProxy" = "A10000000000000000000017";
+		};
+		"A10000000000000000000019" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"A1000000000000000000001A" = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"A1000000000000000000001B" = {
+			"isa" = "PBXResourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"A10000000000000000000002" = {
+			"isa" = "PBXNativeTarget";
+			"name" = "YumeTests";
+			"productName" = "YumeTests";
+			"productReference" = "A10000000000000000000004";
+			"productType" = "com.apple.product-type.bundle.unit-test";
+			"buildConfigurationList" = "A10000000000000000000013";
+			"buildPhases" = (
+				"A10000000000000000000019",
+				"A1000000000000000000001A",
+				"A1000000000000000000001B",
+			);
+			"buildRules" = (
+			);
+			"dependencies" = (
+				"A10000000000000000000018",
+			);
+			"fileSystemSynchronizedGroups" = (
+				"A10000000000000000000006",
+			);
+		};
+		"A10000000000000000000009" = {
+			"isa" = "PBXProject";
+			"attributes" = {
+				"BuildIndependentTargetsInParallel" = "1";
+				"LastUpgradeCheck" = "2730";
+			};
+			"buildConfigurationList" = "A1000000000000000000000D";
+			"developmentRegion" = "pt-BR";
+			"hasScannedForEncodings" = "0";
+			"knownRegions" = (
+				"pt-BR",
+				"Base",
+			);
+			"mainGroup" = "A10000000000000000000008";
+			"productRefGroup" = "A10000000000000000000007";
+			"projectDirPath" = "";
+			"projectRoot" = "";
+			"targets" = (
+				"A10000000000000000000001",
+				"A10000000000000000000002",
+			);
+			"preferredProjectObjectVersion" = "77";
+			"minimizedProjectReferenceProxies" = "1";
+		};
+	};
+	"rootObject" = "A10000000000000000000009";
+}
