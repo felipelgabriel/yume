@@ -139,6 +139,14 @@ final class LiveTests: XCTestCase {
         }
     }
 
+    func testPublicPlaylistCanBeSaved() async throws {
+        let m = try await ready()
+        let page = try await m.browse("VLRDCLAK5uy_kNueKS0Wo4zrtTFdYSa571cAP4a6z8GcA")
+        XCTAssertEqual(page.tie, .available)
+        let cards = try await m.browse("FEmusic_home").sections.flatMap(\.items).filter { $0.kind == .playlist }
+        XCTAssertTrue(cards.contains { $0.tie == .available })
+    }
+
     func testRelated() async throws {
         let m = try await ready()
         let s = try await m.related(to: "4NRXx6U8ABQ")

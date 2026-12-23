@@ -15,7 +15,12 @@ struct PageView: View {
     var body: some View {
         Group {
             if let page {
-                PageContent(page: page, endpoint: "browse", isHome: isHome, fallbackTitle: fallbackTitle, update: { self.page = $0 })
+                PageContent(page: page, endpoint: "browse", isHome: isHome, fallbackTitle: fallbackTitle, isPlaylist: browseID.hasPrefix("VL"), update: { self.page = $0 })
+                    .onChange(of: model.deleted) { _, gone in self.page?.drop(gone) }
+                    .onChange(of: model.unfollowed) { _, gone in
+                        // No início e na busca ela continua aparecendo; só sai da biblioteca.
+                        if browseID.hasPrefix("FEmusic_li") { self.page?.drop(gone) }
+                    }
             } else if let error {
                 ContentUnavailableView {
                     Label("Não foi possível carregar", systemImage: "wifi.exclamationmark")
@@ -43,6 +48,8 @@ struct PageContent: View {
     let endpoint: String
     var isHome = false
     var fallbackTitle = ""
+    /// Álbuns também têm lista de reprodução e marcador, mas não são playlists.
+    var isPlaylist = false
     let update: (MusicPage) -> Void
     @State private var loadingMore = false
 
@@ -102,14 +109,26 @@ struct PageContent: View {
                 if !page.subtitle.isEmpty { Text(page.subtitle).font(.title3).foregroundStyle(.tint) }
                 if !page.details.isEmpty { Text(page.details).font(.callout).foregroundStyle(.secondary) }
                 if !page.about.isEmpty { Text(page.about).font(.callout).foregroundStyle(.secondary).lineLimit(3).help(page.about) }
-                HStack {
-                    Button { model.play(page) } label: { Label("Reproduzir", systemImage: "play.fill").frame(minWidth: 100) }
-                        .buttonStyle(.borderedProminent)
-                    Button { model.play(page, shuffle: true) } label: { Label("Aleatório", systemImage: "shuffle").frame(minWidth: 100) }
+                ViewThatFits(in: .horizontal) {
+                    HStack { playButtons; libraryButton }
+                    VStack(alignment: .leading) { HStack { playButtons }; libraryButton }
                 }
                 .controlSize(.large).padding(.top, 6)
             }
             Spacer(minLength: 0)
+        }
+    }
+
+    @ViewBuilder private var playButtons: some View {
+        Button { model.play(page) } label: { Label("Reproduzir", systemImage: "play.fill").frame(minWidth: 100) }
+            .buttonStyle(.borderedProminent)
+        Button { model.play(page, shuffle: true) } label: { Label("Aleatório", systemImage: "shuffle").frame(minWidth: 100) }
+    }
+
+    @ViewBuilder private var libraryButton: some View {
+        if isPlaylist, let id = page.playlistID {
+            LibraryButton(item: MusicItem(kind: .playlist, title: page.title, subtitle: page.details, artwork: page.artwork,
+                                          browseID: "VL" + id, playlistID: id, tie: page.tie))
         }
     }
 }
@@ -282,6 +301,22 @@ struct TrackRow: View {
     }
 }
 
+/// Salvar, deixar de seguir ou excluir, conforme a relação com a playlist. As duas últimas abrem a confirmação.
+struct LibraryButton: View {
+    @Environment(AppModel.self) private var model
+    let item: MusicItem
+    var body: some View {
+        if let id = item.playlistID, let tie = model.tie(id, seen: item.tie) {
+            let ask = { model.removing = PlaylistRemoval(id: id, title: item.title, tie: tie) }
+            switch tie {
+            case .available: Button { model.save(item) } label: { Label("Salvar playlist", systemImage: "bookmark") }
+            case .saved: Button(role: .destructive, action: ask) { Label("Deixar de seguir", systemImage: "bookmark.slash") }
+            case .own: Button(role: .destructive, action: ask) { Label("Excluir playlist", systemImage: "trash") }
+            }
+        }
+    }
+}
+
 struct ItemMenu: View {
     @Environment(AppModel.self) private var model
     let item: MusicItem
@@ -298,6 +333,10 @@ struct ItemMenu: View {
             if let a = item.artistID { Button("Ir para o artista") { model.openArtist(a, item.artist) } }
         } else if let route = Route(item) {
             Button("Abrir") { model.path.append(route) }
+            if item.kind == .playlist {
+                Divider()
+                LibraryButton(item: item)
+            }
         }
     }
 }

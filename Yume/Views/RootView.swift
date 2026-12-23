@@ -36,6 +36,7 @@ struct RootView: View {
         .alert("Não deu certo", isPresented: Binding(get: { model.alert != nil }, set: { if !$0 { model.alert = nil } })) {
             Button("OK") {}
         } message: { Text(model.alert ?? "") }
+        .background { RemovalPrompt() }
     }
 
     private var pages: some View {
@@ -75,6 +76,24 @@ struct RootView: View {
 private struct PlainTitleBar: ViewModifier {
     func body(content: Content) -> some View {
         content.toolbar(removing: .title).toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+    }
+}
+
+/// Confirmação única para excluir ou deixar de seguir, venha o pedido do menu ou da página.
+private struct RemovalPrompt: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let own = model.removing?.tie == .own
+        Color.clear.alert(own ? "Excluir “\(model.removing?.title ?? "")”?" : "Deixar de seguir “\(model.removing?.title ?? "")”?",
+                          isPresented: Binding(get: { model.removing != nil }, set: { if !$0 { model.removing = nil } }),
+                          presenting: model.removing) { target in
+            Button(own ? "Excluir" : "Deixar de seguir", role: .destructive) { model.remove(target) }
+            Button("Cancelar", role: .cancel) {}
+        } message: { target in
+            Text(target.tie == .own
+                 ? "A playlist será apagada da sua conta do YouTube Music. Não dá para desfazer."
+                 : "Ela sai da sua biblioteca, mas continua existindo no YouTube Music.")
+        }
     }
 }
 

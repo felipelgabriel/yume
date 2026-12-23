@@ -21,10 +21,10 @@ enum Parser {
     }
 
     static func header(_ root: JSON, into page: inout MusicPage) {
-        page.isEditable = root.first("musicEditablePlaylistDetailHeaderRenderer") != nil
         let names = ["musicResponsiveHeaderRenderer", "musicImmersiveHeaderRenderer",
                      "musicVisualHeaderRenderer", "musicDetailHeaderRenderer", "musicHeaderRenderer"]
         guard let h = names.lazy.compactMap({ root.first($0) }).first else { return }
+        page.tie = root.first("musicEditablePlaylistDetailHeaderRenderer") != nil ? .own : tie(h["buttons"].array + [h["menu"]])
         page.title = h["title"].text
         page.subtitle = [h["straplineTextOne"].text, h["subtitle"].text].filter { !$0.isEmpty }.joined(separator: " · ")
         page.details = h["secondSubtitle"].text
@@ -33,6 +33,23 @@ enum Parser {
         if let play = h.first("playNavigationEndpoint") {
             page.playlistID = play.first("playlistId")?.string
         }
+    }
+
+    /// O site só oferece "excluir" e "editar" ao dono; nas de outras pessoas há um marcador, ligado quando está na biblioteca.
+    static func tie(_ buttons: [JSON]) -> PlaylistTie? {
+        let entries = buttons + buttons.flatMap { $0["menuRenderer"]["items"].array }
+        if entries.contains(where: { $0.first("deletePlaylistEndpoint") != nil || $0.first("playlistEditorEndpoint") != nil }) { return .own }
+        for e in entries {
+            let t = e["toggleButtonRenderer"].exists ? e["toggleButtonRenderer"] : e["toggleMenuServiceItemRenderer"]
+            let on = t["isToggled"].raw as? Bool ?? false
+            // O ícone cheio é "na biblioteca", esteja ele no estado padrão ou no alternado.
+            switch t[on ? "toggledIcon" : "defaultIcon"]["iconType"].string {
+            case "BOOKMARK": return .saved
+            case "BOOKMARK_BORDER": return .available
+            default: continue
+            }
+        }
+        return nil
     }
 
     // MARK: Seções
@@ -154,6 +171,7 @@ enum Parser {
         apply(r["navigationEndpoint"], to: &it)
         if it.playlistID == nil { it.playlistID = r["thumbnailOverlay"].first("playlistId")?.string }
         if it.kind == .song { it.artist = it.subtitle }
+        if it.kind == .playlist { it.tie = tie([r["menu"]]) }
         it.explicit = r["subtitleBadges"].exists
         return it.title.isEmpty || (it.browseID == nil && it.videoID == nil) ? nil : it
     }
@@ -182,6 +200,7 @@ enum Parser {
         } else if it.playlistID == nil {
             it.playlistID = r["overlay"].first("playlistId")?.string
         }
+        if it.kind == .playlist { it.tie = tie([r["menu"]]) }
         for col in cols.dropFirst() {
             for run in col["runs"].array {
                 let id = run["navigationEndpoint"]["browseEndpoint"]["browseId"].string

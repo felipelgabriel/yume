@@ -116,6 +116,10 @@ final class AppModel {
     var account: Account?
     var query = ""
     var playlists: [MusicItem] = []
+    /// Mudanças desta sessão, para as páginas já carregadas acompanharem.
+    private(set) var deleted: Set<String> = []
+    private(set) var unfollowed: Set<String> = []
+    var removing: PlaylistRemoval?
     var showPanel = true
     /// Largura escolhida para o painel direito; a tela ainda aplica o limite da janela.
     var panelWidth = PanelWidth.standard
@@ -125,6 +129,8 @@ final class AppModel {
     private var likes: [String: Bool] = [:]
     private var lyricsCache: [String: Lyrics?] = [:]
     private let fixedVolume: Double?
+    /// Leva o que está tocando ao widget; nos testes fica desligado.
+    private var widget: WidgetLink?
     private var pendingSeek: (value: Double, until: Date)?
 
     /// `fixedVolume` ignora o volume salvo; os testes usam zero.
@@ -135,6 +141,21 @@ final class AppModel {
         self.engine.onMessage = { [weak self] in self?.receive($0) }
         self.engine.onSession = { [weak self] in self?.session($0) }
         self.engine.start()
+        if fixedVolume == nil, ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+            widget = WidgetLink { [weak self] in self?.handle($0) }
+        }
+    }
+
+    /// Pedido vindo de um botão do widget.
+    func handle(_ command: WidgetCommand) {
+        switch command {
+        case .toggle: togglePlay()
+        case .next: next()
+        case .previous: previous()
+        case .shuffle: engine.command("shuffle")
+        case .repeatMode: engine.command("repeat")
+        }
+        widget?.publish(playback)
     }
 
     /// Os testes não gravam por cima da preferência da pessoa.
@@ -146,6 +167,8 @@ final class AppModel {
         signedIn = loggedIn
         sessionID += 1
         likes = [:]
+        deleted = []
+        unfollowed = []
         playlists = []
         account = nil
         let volume = fixedVolume ?? UserDefaults.standard.object(forKey: "volume") as? Double ?? 100
@@ -173,6 +196,7 @@ final class AppModel {
             if Date() < p.until, abs(new.time - p.value) > 2 { new.time = p.value } else { pendingSeek = nil }
         }
         playback = new
+        widget?.publish(new)
     }
 
     // MARK: Biblioteca
@@ -217,6 +241,57 @@ final class AppModel {
             guard r["playlistId"].string != nil else { throw MusicError.badResponse }
             await self.loadPlaylists()
         }
+    }
+
+    /// O que dá para fazer com a playlist; `nil` quando nada, como em "Músicas curtidas", que é automática.
+    func tie(_ id: String?, seen: PlaylistTie?) -> PlaylistTie? {
+        guard signedIn == true, let id, id != "LM", id != "SE", !deleted.contains(id) else { return nil }
+        let listed = playlists.first { $0.playlistID == id }
+        if seen == .own || listed?.tie == .own { return .own }
+        if unfollowed.contains(id) { return .available }
+        return listed != nil ? .saved : seen
+    }
+
+    /// Guarda na biblioteca uma playlist de outra pessoa ou da plataforma.
+    func save(_ item: MusicItem) {
+        guard let id = item.playlistID else { return }
+        run {
+            try self.check(await self.engine.api("like/like", ["target": ["playlistId": id]]), "“\(item.title)” não foi salva")
+            self.unfollowed.remove(id)
+            guard !self.playlists.contains(where: { $0.playlistID == id }) else { return }
+            var kept = item
+            kept.tie = .saved
+            self.playlists.insert(kept, at: 0)
+        }
+    }
+
+    /// Exclui a playlist própria ou deixa de seguir a de outra pessoa. A tela já pediu a confirmação.
+    func remove(_ target: PlaylistRemoval) {
+        run {
+            let failure = "“\(target.title)” não foi removida"
+            if target.tie == .own {
+                try self.check(await self.engine.api("playlist/delete", ["playlistId": target.id]), failure)
+                self.deleted.insert(target.id)
+                self.close(target.id)
+            } else {
+                try self.check(await self.engine.api("like/removelike", ["target": ["playlistId": target.id]]), failure)
+                self.unfollowed.insert(target.id)
+            }
+            self.playlists.removeAll { $0.playlistID == target.id }
+        }
+    }
+
+    private func check(_ answer: JSON, _ failure: String) throws {
+        if let status = answer["status"].string, status != "STATUS_SUCCEEDED" { throw MusicError.server(failure) }
+    }
+
+    /// Fecha a página de uma playlist que deixou de existir.
+    private func close(_ id: String) {
+        let page = "VL" + id
+        func shows(_ r: Route) -> Bool { if case .browse(page, _, _) = r { true } else { false } }
+        forwardPath.removeAll(where: shows)
+        if case .playlist(page, _) = selection { selection = .playlists }
+        else if let i = path.firstIndex(where: shows) { path.removeSubrange(i...) }
     }
 
     func add(_ item: MusicItem, to playlist: MusicItem) {

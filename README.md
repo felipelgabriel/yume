@@ -23,8 +23,10 @@
 - **Mesmo áudio do site:** a música toca no player oficial do YouTube Music, e o app mostra o formato recebido.
 - **Tocando agora:** capa ou vídeo, letra, fila e detalhes da música.
 - **Painel lateral:** fila, letra e músicas relacionadas sempre à mão, com largura ajustável: arraste a borda.
-- **Busca** com filtros, aleatório, repetir, curtir e criação de playlists.
+- **Busca** com filtros, aleatório, repetir, curtir e criar playlists.
+- **Playlists:** salve as da plataforma, deixe de seguir ou exclua as suas, sempre com confirmação antes de remover.
 - **Miniplayer** flutuante.
+- **Widget** para a mesa, em dois tamanhos, com a música atual e os controles.
 - **Aparência:** modo claro, escuro ou do sistema, e cor de destaque à escolha.
 
 ![Busca no Yume](docs/busca.png)
@@ -36,6 +38,10 @@ Requer **macOS 26 ou mais recente**. Funciona em Macs com Apple Silicon e Intel.
 1. Baixe o [`Yume.dmg`](dist/Yume.dmg) e abra-o.
 2. Arraste o **Yume** para a pasta **Applications**.
 3. Abra o Yume e clique em **Entrar com o Google**.
+
+### Widget
+
+Com o Yume já aberto uma vez, clique com o botão direito na mesa, escolha **Editar Widgets** e procure por **Yume**. Os controles funcionam enquanto o app estiver aberto.
 
 ### Se o macOS bloquear a abertura
 
@@ -91,6 +97,8 @@ Os testes (⌘U) incluem verificações no site real, sem login e com volume zer
 | --- | --- |
 | `Yume/Core` | Player oficial, ponte com a página, leitura dos dados e estado do app |
 | `Yume/Views` | Telas e componentes em SwiftUI |
+| `YumeWidget` | Widget da mesa |
+| `Shared` | Código usado pelo app e pelo widget |
 | `YumeTests` | Testes de leitura, reprodução e aparência |
 | `dist` | Instalador |
 

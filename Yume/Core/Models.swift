@@ -33,6 +33,16 @@ struct JSON {
 
 enum ItemKind: String, Hashable { case song, album, playlist, artist, other }
 
+/// Relação da pessoa com uma playlist: a própria pode ser excluída, a de outro é salva ou deixa de ser seguida.
+enum PlaylistTie: Hashable { case own, saved, available }
+
+/// Remoção à espera de confirmação.
+struct PlaylistRemoval: Equatable {
+    var id: String
+    var title: String
+    var tie: PlaylistTie
+}
+
 struct MusicItem: Identifiable, Hashable {
     let id = UUID()
     var kind: ItemKind
@@ -49,6 +59,7 @@ struct MusicItem: Identifiable, Hashable {
     var playlistID: String?
     var explicit = false
     var available = true
+    var tie: PlaylistTie?
 
     static func == (a: Self, b: Self) -> Bool { a.id == b.id }
     func hash(into h: inout Hasher) { h.combine(id) }
@@ -77,10 +88,15 @@ struct MusicPage {
     var about = ""
     var artwork: URL?
     var playlistID: String?
-    var isEditable = false
+    var tie: PlaylistTie?
     var sections: [MusicSection] = []
     var filters: [SearchFilter] = []
     var next: Continuation?
+
+    mutating func drop(_ playlists: Set<String>) {
+        for i in sections.indices { sections[i].items.removeAll { $0.kind == .playlist && playlists.contains($0.playlistID ?? "") } }
+        sections.removeAll(where: \.items.isEmpty)
+    }
 }
 
 struct SearchFilter: Hashable { var title: String; var params: String }
