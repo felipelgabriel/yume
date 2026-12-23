@@ -142,18 +142,21 @@ final class AppModel {
         self.engine.onSession = { [weak self] in self?.session($0) }
         self.engine.start()
         if fixedVolume == nil, ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
-            widget = WidgetLink { [weak self] in self?.handle($0) }
+            widget = WidgetLink { [weak self] in self?.handle($0, $1) }
         }
     }
 
     /// Pedido vindo de um botão do widget.
-    func handle(_ command: WidgetCommand) {
+    func handle(_ command: WidgetCommand, _ value: Double? = nil) {
         switch command {
         case .toggle: togglePlay()
         case .next: next()
         case .previous: previous()
         case .shuffle: engine.command("shuffle")
         case .repeatMode: engine.command("repeat")
+        case .seek:
+            // Qualquer programa pode mandar a notificação: só vale um ponto dentro da faixa.
+            if let value, (0...1).contains(value), playback.hasTrack, !playback.isAd { seek(value * playback.duration) }
         }
         widget?.publish(playback)
     }

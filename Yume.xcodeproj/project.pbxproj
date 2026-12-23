@@ -64,7 +64,7 @@
 				"INFOPLIST_FILE" = "YumeWidget/Info.plist";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "Yume";
 				"MARKETING_VERSION" = "0.2";
-				"CURRENT_PROJECT_VERSION" = "3";
+				"CURRENT_PROJECT_VERSION" = "5";
 				"CODE_SIGN_ENTITLEMENTS" = "YumeWidget/YumeWidget.entitlements";
 				"ENABLE_HARDENED_RUNTIME" = "NO";
 				"SKIP_INSTALL" = "YES";
@@ -85,7 +85,7 @@
 				"INFOPLIST_FILE" = "YumeWidget/Info.plist";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "Yume";
 				"MARKETING_VERSION" = "0.2";
-				"CURRENT_PROJECT_VERSION" = "3";
+				"CURRENT_PROJECT_VERSION" = "5";
 				"CODE_SIGN_ENTITLEMENTS" = "YumeWidget/YumeWidget.entitlements";
 				"ENABLE_HARDENED_RUNTIME" = "YES";
 				"SKIP_INSTALL" = "YES";
@@ -266,7 +266,7 @@
 				"PRODUCT_BUNDLE_IDENTIFIER" = "app.sintonia.mac";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"MARKETING_VERSION" = "0.2";
-				"CURRENT_PROJECT_VERSION" = "3";
+				"CURRENT_PROJECT_VERSION" = "5";
 				"CODE_SIGN_ENTITLEMENTS" = "Yume/Yume.entitlements";
 				"ENABLE_HARDENED_RUNTIME" = "NO";
 				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.music";
@@ -286,7 +286,7 @@
 				"PRODUCT_BUNDLE_IDENTIFIER" = "app.sintonia.mac";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"MARKETING_VERSION" = "0.2";
-				"CURRENT_PROJECT_VERSION" = "3";
+				"CURRENT_PROJECT_VERSION" = "5";
 				"CODE_SIGN_ENTITLEMENTS" = "Yume/Yume.entitlements";
 				"ENABLE_HARDENED_RUNTIME" = "YES";
 				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.music";

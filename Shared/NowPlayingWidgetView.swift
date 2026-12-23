@@ -5,6 +5,9 @@ import WidgetKit
 struct NowPlayingWidgetView: View {
     let state: NowPlayingState
     let small: Bool
+    /// Na mesa o macOS pode pintar tudo de uma cor só; aí o contraste vem da transparência.
+    var mono = false
+    var date = Date.now
 
     static let crimson = Color(.sRGB, red: 0.94, green: 0.13, blue: 0.27)
 
@@ -56,7 +59,7 @@ struct NowPlayingWidgetView: View {
                 progress
                 Spacer(minLength: 4)
                 HStack(spacing: 0) {
-                    control(ShuffleIntent(), "shuffle", "Ordem aleatória", 12, on: state.shuffle)
+                    control(ShuffleIntent(), "shuffle", "Ordem aleatória", 12, toggles: true, on: state.shuffle)
                     Spacer(minLength: 0)
                     control(PreviousTrackIntent(), "backward.fill", "Anterior", 15)
                     Spacer(minLength: 0)
@@ -64,7 +67,7 @@ struct NowPlayingWidgetView: View {
                     Spacer(minLength: 0)
                     control(NextTrackIntent(), "forward.fill", "Próxima", 15)
                     Spacer(minLength: 0)
-                    control(RepeatIntent(), state.repeatMode == "ONE" ? "repeat.1" : "repeat", "Repetir", 12, on: state.repeatMode != "NONE")
+                    control(RepeatIntent(), state.repeatMode == "ONE" ? "repeat.1" : "repeat", "Repetir", 12, toggles: true, on: state.repeatMode != "NONE")
                 }
             }
         }
@@ -79,15 +82,38 @@ struct NowPlayingWidgetView: View {
         .lineLimit(1)
     }
 
-    @ViewBuilder private var progress: some View {
-        if let span = state.span {
-            // O sistema anima a barra sozinho, sem precisar atualizar o widget.
-            ProgressView(timerInterval: span, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
-                .tint(Self.crimson)
-        } else {
-            ProgressView(value: min(state.position, state.duration), total: max(state.duration, 1)).tint(Self.crimson)
+    /// Widgets não aceitam arrastar: a barra é feita de trechos, e clicar em um leva a música até ele.
+    private var progress: some View {
+        let done = state.progress(at: date), parts = 24
+        return VStack(spacing: 1) {
+            ZStack {
+                GeometryReader { geo in
+                    Capsule().fill(.white.opacity(0.25))
+                    Capsule().fill(mono ? .white : Self.crimson).frame(width: max(5, geo.size.width * done))
+                }
+                .frame(height: 5)
+                HStack(spacing: 0) {
+                    ForEach(0..<parts, id: \.self) { i in
+                        let point = (Double(i) + 0.5) / Double(parts)
+                        Button(intent: SeekIntent(fraction: i == 0 ? 0 : point)) { Color.clear.contentShape(.rect) }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Ir para \(clock(point * state.duration))")
+                            // Um ponto a cada seis basta para o leitor de tela.
+                            .accessibilityHidden(i % 6 != 0)
+                    }
+                }
+            }
+            .frame(height: 18)
+            HStack {
+                if let span = state.span { Text(timerInterval: span, countsDown: false) } else { Text(clock(state.position)) }
+                Spacer()
+                Text(clock(state.duration))
+            }
+            .font(.system(size: 10)).monospacedDigit().foregroundStyle(.white.opacity(0.7))
         }
     }
+
+    private func clock(_ t: Double) -> String { Duration.seconds(t.rounded()).formatted(.time(pattern: .minuteSecond)) }
 
     private func cover(_ size: CGFloat) -> some View {
         ZStack {
@@ -106,15 +132,15 @@ struct NowPlayingWidgetView: View {
         Button(intent: TogglePlayIntent()) {
             Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
                 .font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(.white)
-                .frame(width: size, height: size).background(Self.crimson, in: .circle)
+                .frame(width: size, height: size).background(mono ? .white.opacity(0.25) : Self.crimson, in: .circle)
         }
         .buttonStyle(.plain).accessibilityLabel(state.isPlaying ? "Pausar" : "Reproduzir")
     }
 
-    private func control(_ intent: some AppIntent, _ icon: String, _ label: String, _ size: CGFloat, on: Bool = false) -> some View {
+    private func control(_ intent: some AppIntent, _ icon: String, _ label: String, _ size: CGFloat, toggles: Bool = false, on: Bool = false) -> some View {
         Button(intent: intent) {
             Image(systemName: icon).font(.system(size: size, weight: .semibold))
-                .foregroundStyle(on ? Self.crimson : .white).frame(width: 30, height: 30).contentShape(.rect)
+                .foregroundStyle(mono ? .white.opacity(on || !toggles ? 1 : 0.5) : on ? Self.crimson : .white).frame(width: 30, height: 30).contentShape(.rect)
         }
         .buttonStyle(.plain).accessibilityLabel(label).accessibilityAddTraits(on ? .isSelected : [])
     }

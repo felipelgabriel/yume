@@ -20,6 +20,19 @@ struct NowPlayingState: Codable, Equatable {
         let start = measured.addingTimeInterval(-min(position, duration))
         return start...start.addingTimeInterval(duration)
     }
+    /// Quando redesenhar a barra. Poucos momentos de propósito: cada um pesa, e o widget precisa responder logo ao clique.
+    func steps(from now: Date) -> [Date] {
+        guard let end = span?.upperBound, end > now else { return [now] }
+        let left = end.timeIntervalSince(now), step = max(5, duration / 40)
+        let near = [step, step * 2, step * 3]
+        return [now] + (near + [0.5, 0.75].map { $0 * left }.filter { $0 > step * 4 }).filter { $0 < left }.map(now.addingTimeInterval)
+    }
+    /// Quanto da faixa já tocou, de 0 a 1.
+    func progress(at date: Date) -> Double {
+        guard duration > 0 else { return 0 }
+        let time = position + (isPlaying ? date.timeIntervalSince(measured) : 0)
+        return min(max(time / duration, 0), 1)
+    }
 }
 
 /// Arquivo em `~/Library/Application Support/Yume`. App Groups exigiria uma conta de desenvolvedor da Apple.
@@ -44,13 +57,14 @@ struct NowPlayingFile {
 
 /// Pedidos do widget ao app, por notificação do sistema.
 enum WidgetCommand: String, CaseIterable {
-    case toggle, next, previous, shuffle, repeatMode
+    case toggle, next, previous, shuffle, repeatMode, seek
     static let channel = "app.sintonia.mac.widget"
     func notification(on channel: String) -> Notification.Name { Notification.Name("\(channel).\(rawValue)") }
 
     static let kind = "YumeNowPlaying"
 
-    func send(on channel: String = Self.channel) {
-        DistributedNotificationCenter.default().postNotificationName(notification(on: channel), object: nil, userInfo: nil, deliverImmediately: true)
+    /// O valor vai como texto no objeto: o sandbox descarta `userInfo`.
+    func send(_ value: Double? = nil, on channel: String = Self.channel) {
+        DistributedNotificationCenter.default().postNotificationName(notification(on: channel), object: value.map { String($0) }, userInfo: nil, deliverImmediately: true)
     }
 }

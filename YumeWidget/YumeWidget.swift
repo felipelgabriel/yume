@@ -17,9 +17,10 @@ struct NowPlayingWidget: Widget {
 
 private struct Content: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var mode
     let entry: Entry
     var body: some View {
-        NowPlayingWidgetView(state: entry.state, small: family == .systemSmall)
+        NowPlayingWidgetView(state: entry.state, small: family == .systemSmall, mono: mode != .fullColor, date: entry.date)
             .containerBackground(for: .widget) { NowPlayingWidgetBackground() }
     }
 }
@@ -41,7 +42,11 @@ struct Provider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
         let state = NowPlayingFile().read()
         let end = state.span?.upperBound ?? .distantPast
-        completion(Timeline(entries: [Entry(date: .now, state: state)], policy: end > .now ? .after(end.addingTimeInterval(5)) : .never))
+        let now = Date.now
+        let dates = state.steps(from: now)
+        // Enquanto toca, pede os próximos passos depois do último dos próximos; os distantes cobrem um atraso.
+        completion(Timeline(entries: dates.map { Entry(date: $0, state: state) },
+                            policy: dates.count > 3 ? .after(dates[3]) : end > now ? .after(end.addingTimeInterval(5)) : .never))
     }
 }
 

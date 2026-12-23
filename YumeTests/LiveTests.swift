@@ -147,6 +147,20 @@ final class LiveTests: XCTestCase {
         XCTAssertTrue(cards.contains { $0.tie == .available })
     }
 
+    func testWidgetSeeks() async throws {
+        let m = try await ready()
+        let page = try await m.browse("VLRDCLAK5uy_kNueKS0Wo4zrtTFdYSa571cAP4a6z8GcA")
+        m.play(page)
+        try await wait("tocando") { m.playback.isPlaying && m.playback.duration > 60 }
+        let song = m.playback.videoID, goal = m.playback.duration * 0.6
+        m.handle(.seek, 7); m.handle(.seek, .nan); m.handle(.seek)
+        XCTAssertLessThan(m.playback.time, 30, "ponto inválido não pode mexer na música")
+        m.handle(.seek, 0.6)
+        try await Task.sleep(for: .seconds(3))
+        XCTAssertEqual(m.playback.time, goal, accuracy: 6)
+        XCTAssertEqual(m.playback.videoID, song)
+    }
+
     func testRelated() async throws {
         let m = try await ready()
         let s = try await m.related(to: "4NRXx6U8ABQ")
@@ -186,9 +200,11 @@ final class LiveTests: XCTestCase {
         win.orderOut(nil)
         XCTAssertFalse(m.engine.webView.superview === host)
         let t = await js(time)
-        try await Task.sleep(for: .seconds(2))
-        let after = await js(time)
-        XCTAssertGreaterThan(after, t + 1)
+        // Escondido logo no começo, o vídeo ainda pode estar carregando: espera, mas ele tem de seguir sozinho.
+        var after = t, waited = 0.0
+        while after <= t + 1, waited < 10 { try await Task.sleep(for: .milliseconds(250)); waited += 0.25; after = await js(time) }
+        XCTAssertGreaterThan(after, t + 1, "a música parou ao esconder o vídeo")
+        if waited > 3 { print("LIVE vídeo demorou \(waited) s para seguir") }
         print("LIVE vídeo \(width) px, anúncio \(m.playback.isAd), escondido \(t) -> \(after)")
         // A proteção não pode desfazer uma pausa pedida pela pessoa.
         m.engine.attach(to: host)

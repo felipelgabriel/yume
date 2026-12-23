@@ -2,9 +2,9 @@ import AppIntents
 import Foundation
 
 /// Avisa o app e espera a resposta, para o widget já se redesenhar com o estado novo.
-private func ask(_ command: WidgetCommand) async {
+private func ask(_ command: WidgetCommand, _ value: Double? = nil) async {
     let file = NowPlayingFile(), before = file.read()
-    command.send()
+    command.send(value)
     for _ in 0..<40 {
         try? await Task.sleep(for: .milliseconds(50))
         if file.read().answered != before.answered { return }
@@ -20,6 +20,16 @@ struct TogglePlayIntent: AppIntent {
     static let title: LocalizedStringResource = "Reproduzir ou pausar"
     static let isDiscoverable = false
     func perform() async throws -> some IntentResult { await ask(.toggle); return .result() }
+}
+
+struct SeekIntent: AppIntent {
+    static let title: LocalizedStringResource = "Ir para um ponto da música"
+    static let isDiscoverable = false
+    /// De 0 (início) a 1 (fim).
+    @Parameter(title: "Ponto") var fraction: Double
+    init() {}
+    init(fraction: Double) { self.fraction = fraction }
+    func perform() async throws -> some IntentResult { await ask(.seek, fraction); return .result() }
 }
 
 struct NextTrackIntent: AppIntent {

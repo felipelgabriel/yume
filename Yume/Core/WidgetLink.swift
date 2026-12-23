@@ -13,15 +13,16 @@ final class WidgetLink {
 
     init(file: NowPlayingFile = NowPlayingFile(), channel: String = WidgetCommand.channel,
          reload: @escaping () -> Void = { WidgetCenter.shared.reloadTimelines(ofKind: WidgetCommand.kind) },
-         onCommand: @escaping (WidgetCommand) -> Void) {
+         onCommand: @escaping (WidgetCommand, Double?) -> Void) {
         self.file = file
         self.reload = reload
         answered = file.read().answered
         for command in WidgetCommand.allCases {
-            DistributedNotificationCenter.default().addObserver(forName: command.notification(on: channel), object: nil, queue: .main) { [weak self] _ in
+            DistributedNotificationCenter.default().addObserver(forName: command.notification(on: channel), object: nil, queue: .main) { [weak self] note in
+                let value = (note.object as? String).flatMap(Double.init)
                 MainActor.assumeIsolated {
                     self?.answered += 1
-                    onCommand(command)
+                    onCommand(command, value)
                 }
             }
         }
