@@ -163,7 +163,8 @@ enum Parser {
         guard let first = cols.first, !first.text.isEmpty else { return nil }
         let rest = cols.dropFirst().map(\.text).filter { !$0.isEmpty }
         var it = MusicItem(kind: .other, title: first.text, subtitle: rest.joined(separator: " · "), artwork: artwork(r["thumbnail"]))
-        it.artist = rest.first ?? ""
+        // Em alguns álbuns a coluna do artista vem vazia; a seguinte é o número de reproduções.
+        it.artist = cols.count > 1 ? cols[1].text : ""
         if cols.count > 2 { it.album = cols[2].text }
         it.duration = r["fixedColumns"][0]["musicResponsiveListItemFixedColumnRenderer"]["text"].text
         it.explicit = r["badges"].exists

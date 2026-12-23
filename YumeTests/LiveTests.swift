@@ -76,6 +76,68 @@ final class LiveTests: XCTestCase {
         m.engine.command("pause")
     }
 
+    func testQueueFollowsAlbumPlayedFromTheMiddle() async throws {
+        let m = try await ready()
+        let r = try await m.search("Encontros Ao Vivo em Recife Marco Telles")
+        let album = try XCTUnwrap(r.sections.flatMap(\.items).first { $0.kind == .album }?.browseID)
+        let page = try await m.browse(album), songs = page.sections[0].items
+        XCTAssertTrue(songs.allSatisfy { !$0.artist.contains("Tocou") && $0.album.contains("Tocou") }, "\(songs.map(\.artist))")
+        print("LIVE artista do álbum: \(page.subtitle)")
+        func expect(_ i: Int, _ what: String) async throws {
+            try await wait(what) { m.playback.videoID == songs[i].videoID && m.playback.index == i }
+            print("LIVE \(what): tocando \(m.playback.title), fila \(m.playback.index) \(m.queue[safe: m.playback.index]?.title ?? "-")")
+            XCTAssertEqual(m.queue[safe: m.playback.index]?.videoID, m.playback.videoID)
+        }
+        m.play(songs[2], in: page.playlistID)
+        try await expect(2, "3ª faixa")
+        XCTAssertFalse(m.playback.artistID.isEmpty && m.playback.artist.isEmpty)
+        try await wait("duração") { m.playback.isPlaying && m.playback.duration > 60 }
+        m.next()
+        try await expect(3, "próxima")
+        try await wait("duração") { m.playback.isPlaying && m.playback.duration > 60 }
+        m.seek(m.playback.duration - 3)
+        try await expect(4, "troca automática")
+        m.jump(8)
+        try await expect(8, "clique na fila")
+    }
+
+    func testShuffleTogglesWithoutChangingTrack() async throws {
+        let m = try await ready()
+        let r = try await m.search("Encontros Ao Vivo em Recife Marco Telles")
+        let album = try XCTUnwrap(r.sections.flatMap(\.items).first { $0.kind == .album }?.browseID)
+        for (id, i) in [(album, 4), ("VLPLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI", 6)] {
+            let page = try await m.browse(id), song = try XCTUnwrap(page.sections[0].items[i].videoID)
+            m.play(page.sections[0].items[i], in: page.playlistID)
+            try await wait("início") { m.playback.videoID == song && m.playback.isPlaying && m.playback.duration > 60 && m.queue.count > i }
+            m.seek(30)
+            try await wait("posição") { m.playback.time > 30 && m.playback.isPlaying }
+            let order = m.queue.map(\.videoID)
+            for turn in 1...3 {
+                let before = m.queue.map(\.videoID)
+                m.engine.command("shuffle")
+                try await wait("embaralhar") { m.playback.shuffle && m.queue.map(\.videoID) != before && m.playback.index == 0 }
+                let mixed = m.queue.map(\.videoID)
+                XCTAssertEqual(m.playback.videoID, song)
+                XCTAssertGreaterThanOrEqual(mixed.count, order.count)
+                XCTAssertEqual(Set(mixed).count, mixed.count, "música repetida na fila embaralhada")
+                m.engine.command("shuffle")
+                try await wait("ordenar") { !m.playback.shuffle && m.playback.index == i }
+                XCTAssertEqual(m.playback.videoID, song)
+                XCTAssertEqual(Array(m.queue.map(\.videoID).prefix(order.count)), order)
+                print("LIVE aleatório \(turn): \(order.count) -> \(mixed.count) faixas, segue em \(m.playback.title) aos \(Int(m.playback.time)) s")
+            }
+            XCTAssertGreaterThan(m.playback.time, 30, "a música recomeçou")
+            m.next()
+            try await wait("próxima em ordem") { m.playback.videoID == order[i + 1] && m.playback.index == i + 1 }
+            m.engine.command("shuffle")
+            try await wait("embaralhar de novo") { m.playback.shuffle && m.playback.index == 0 && m.queue[safe: 1]?.videoID != order[i + 2] }
+            let follow = m.queue[1].videoID
+            try await wait("tocando") { m.playback.isPlaying && m.playback.duration > 60 }
+            m.next()
+            try await wait("próxima embaralhada") { m.playback.videoID == follow && m.playback.index == 1 }
+        }
+    }
+
     func testRelated() async throws {
         let m = try await ready()
         let s = try await m.related(to: "4NRXx6U8ABQ")
@@ -126,4 +188,8 @@ final class LiveTests: XCTestCase {
         try await Task.sleep(for: .seconds(3))
         XCTAssertEqual(m.playback.status, 2)
     }
+}
+
+private extension Array {
+    subscript(safe i: Int) -> Element? { indices.contains(i) ? self[i] : nil }
 }

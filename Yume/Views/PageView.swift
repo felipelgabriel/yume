@@ -122,6 +122,12 @@ struct SectionView: View {
     var isHome = false
     var asMixes = false
 
+    /// "Artista · Álbum • 2026" vira só "Artista".
+    private var albumArtist: String {
+        let parts = page.subtitle.components(separatedBy: " · ")
+        return parts.count > 1 ? parts[0] : ""
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if !section.title.isEmpty || section.more != nil {
@@ -153,7 +159,7 @@ struct SectionView: View {
             } else if section.style == .tracks {
                 LazyVStack(spacing: 0) {
                     ForEach(Array(section.items.enumerated()), id: \.element.id) { i, item in
-                        TrackRow(item: item, number: i + 1, playlistID: page.playlistID, fallbackArtist: page.subtitle)
+                        TrackRow(item: item, number: i + 1, playlistID: page.playlistID, fallbackArtist: albumArtist)
                     }
                 }
             } else if alone {
@@ -227,7 +233,7 @@ struct TrackRow: View {
                     if item.explicit { Image(systemName: "e.square.fill").font(.caption).foregroundStyle(.secondary).accessibilityLabel("Explícita") }
                 }
                 let line = item.browseID == nil ? (item.artist.isEmpty ? fallbackArtist : item.artist) : item.subtitle
-                Text(line).font(.callout).foregroundStyle(.secondary).lineLimit(1)
+                if !line.isEmpty { Text(line).font(.callout).foregroundStyle(.secondary).lineLimit(1) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if !compact && !item.album.isEmpty && item.browseID == nil {

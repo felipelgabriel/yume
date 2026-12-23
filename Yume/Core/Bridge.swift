@@ -27,7 +27,62 @@ enum Bridge {
         toggle(method, end);
         setTimeout(() => { if (read() === before && tries > 1) switchMode(read, method, end, tries - 1); }, 300);
       };
-      const shuffle = () => switchMode(() => store()?.queue?.shuffleEnabled, 'onShuffleButtonClick', 0);
+
+      // O botão do site recarrega a lista e troca a música. Aqui só a ordem da fila muda:
+      // a faixa atual vai para o topo, o que vem depois é substituído e o player não é tocado.
+      const panel = o => {
+        if (!o || typeof o !== 'object') return null;
+        const found = o.playlistPanelRenderer || o.playlistPanelContinuation;
+        if (found) return found;
+        for (const v of Object.values(o)) { const f = panel(v); if (f) return f; }
+        return null;
+      };
+      const wholeList = async body => {
+        const list = [];
+        for (let page = 0; body && page < 10; page++) {
+          const found = panel(JSON.parse(await B.api('next', { ...body, isAudioOnly: true, enablePersistentPlaylistPanel: true })));
+          list.push(...(found?.contents || []).filter(unwrap));
+          const token = found?.continuations?.[0]?.nextContinuationData?.continuation;
+          body = token ? { continuation: token } : null;
+        }
+        return list;
+      };
+      const mixed = list => {
+        const a = [...list];
+        for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+        return a;
+      };
+      let shuffleTurn = 0, loadedOrder = [];
+      const shuffle = async () => {
+        const redux = document.querySelector('#queue')?.queue?.store?.store;
+        if (!redux) return;
+        const queue = () => redux.getState().queue, playing = () => mp()?.getVideoData?.().video_id;
+        const on = !queue().shuffleEnabled, turn = ++shuffleTurn, ends = queue().shuffleEndpoints;
+        const source = ends?.toggledServiceEndpoint?.watchPlaylistEndpoint?.playlistId;
+        redux.dispatch({ type: 'SET_SHUFFLE_ENABLED', payload: on });
+        if (on) loadedOrder = [...queue().items];
+        let list = [];
+        try {
+          const mix = ends?.defaultServiceEndpoint?.watchPlaylistEndpoint;
+          if (on && mix) list = await wholeList({ playlistId: mix.playlistId, params: mix.params });
+          if (!on && source) list = await wholeList({ videoId: playing(), playlistId: source });
+        } catch { list = []; }
+        // Outro toque no botão ou outra lista tocando: esta resposta já não vale.
+        if (turn !== shuffleTurn || queue().shuffleEndpoints?.toggledServiceEndpoint?.watchPlaylistEndpoint?.playlistId !== source) return;
+        const now = playing(), items = queue().items, from = position(items.map(unwrap), queue().selectedItemIndex ?? 0, now);
+        if (!items[from]) return;
+        // Sem a lista do site (rádio ou falha de rede), usa as faixas que já estavam na fila.
+        if (!list.length) list = on ? mixed(items) : loadedOrder;
+        const at = list.findIndex(i => unwrap(i)?.videoId === now);
+        if (!on && !list.length) return;
+        const rest = list.filter((_, i) => i !== at).map(i => {
+          const copy = structuredClone(i); unwrap(copy).selected = false; return copy;
+        });
+        redux.dispatch({ type: 'MOVE_ITEM', payload: { fromIndex: from, toIndex: 0 } });
+        redux.dispatch({ type: 'UPDATE_ITEMS', payload: { items: rest, nextQueueItemId: queue().nextQueueItemId, shouldAssignIds: true, currentIndex: 0 } });
+        if (!on && at > 0) redux.dispatch({ type: 'MOVE_ITEM', payload: { fromIndex: 0, toIndex: at } });
+        tick();
+      };
 
       // O WebKit pausa vídeos que saem da tela. Se ninguém pediu pausa, a música continua.
       let playingAt = 0, keepUntil = 0;
@@ -110,6 +165,18 @@ enum Bridge {
         return await r.text();
       };
 
+      // Ao tocar a partir do meio de um álbum, o site deixa selectedItemIndex em 0 e só marca
+      // a faixa certa com `selected`. Vale a faixa que está mesmo no player.
+      const position = (items, stored, playing) => {
+        const at = items.findIndex(r => r?.selected && r.videoId === playing);
+        if (at >= 0) return at;
+        if (items[stored]?.videoId === playing) return stored;
+        const same = items.findIndex(r => r?.videoId === playing);
+        if (same >= 0) return same;
+        const marked = items.findIndex(r => r?.selected);
+        return marked >= 0 ? marked : stored;
+      };
+
       let lastState = '', lastQueue = '';
       const post = m => window.webkit.messageHandlers.yume.postMessage(m);
       function tick() {
@@ -117,7 +184,8 @@ enum Bridge {
         const video = document.querySelector('#movie_player video');
         if (video && !video.paused && !video.ended) playingAt = Date.now();
         const s = store(), q = s?.queue, items = (q?.items || []).map(unwrap);
-        const cur = items[q?.selectedItemIndex], vd = p.getVideoData?.() || {}, md = navigator.mediaSession?.metadata;
+        const vd = p.getVideoData?.() || {}, md = navigator.mediaSession?.metadata;
+        const index = position(items, q?.selectedItemIndex ?? 0, vd.video_id), cur = items[index];
         if (B.volume !== null && p.getVolume() !== B.volume) p.setVolume(B.volume);
         if (B.shuffleFor && B.shuffleFor === vd.video_id && items.length > 1) {
           B.shuffleFor = null; if (!q.shuffleEnabled) shuffle();
@@ -133,7 +201,7 @@ enum Bridge {
           time: p.getCurrentTime?.() || 0, duration: p.getDuration?.() || 0, status: ad ? (video?.paused ? 2 : 1) : p.getPlayerState(),
           volume: p.getVolume(), ad, byline: same ? text(cur.longBylineText) : '',
           hasVideo: !!vd.video_id && !!av && (av.hasAttribute('selected-item-has-video') || !av.hasAttribute('toggle-disabled')),
-          index: q?.selectedItemIndex ?? 0, repeat: q?.repeatMode || 'NONE', shuffle: !!q?.shuffleEnabled,
+          index, repeat: q?.repeatMode || 'NONE', shuffle: !!q?.shuffleEnabled,
           codec: vd.video_id ? (p.getStatsForNerds?.().codecs || '') : '' };
         const a = JSON.stringify(state); if (a !== lastState) { lastState = a; post(state); }
         const list = items.map(r => ({ videoID: r?.videoId || '', title: text(r?.title), artist: text(r?.shortBylineText),
