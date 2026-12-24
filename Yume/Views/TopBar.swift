@@ -28,8 +28,15 @@ struct TopBar: View {
             .background(Color.yumeField, in: .rect(cornerRadius: 10))
             .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(searching ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary.opacity(0.1))) }
             Spacer(minLength: 0)
-            SettingsLink { Image(systemName: "gearshape").font(.system(size: 17)).frame(width: 30, height: 30).contentShape(.rect) }
-                .buttonStyle(.plain).help("Ajustes").accessibilityLabel("Ajustes")
+            SettingsLink {
+                Image(systemName: "gearshape").font(.system(size: 17)).frame(width: 30, height: 30).contentShape(.rect)
+                    .overlay(alignment: .topTrailing) {
+                        if model.updater.hasNews { Circle().fill(.tint).frame(width: 8, height: 8).offset(x: -3, y: 3) }
+                    }
+            }
+            .buttonStyle(.plain)
+            .help(model.updater.hasNews ? "Atualização disponível" : "Ajustes")
+            .accessibilityLabel(model.updater.hasNews ? "Ajustes, atualização disponível" : "Ajustes")
             profile
         }
         .padding(.horizontal, 26).frame(height: 68)

@@ -34,12 +34,17 @@ struct Themed: ViewModifier {
     }
 }
 
+enum SettingsTab { case appearance, audio, account, updates }
+
 struct SettingsView: View {
+    @Environment(AppModel.self) private var model
     var body: some View {
-        TabView {
-            Tab("Aparência", systemImage: "paintbrush") { AppearanceSettings() }
-            Tab("Áudio", systemImage: "hifispeaker") { AudioSettings() }
-            Tab("Conta", systemImage: "person.crop.circle") { AccountSettings() }
+        @Bindable var updater = model.updater
+        TabView(selection: $updater.tab) {
+            Tab("Aparência", systemImage: "paintbrush", value: SettingsTab.appearance) { AppearanceSettings() }
+            Tab("Áudio", systemImage: "hifispeaker", value: SettingsTab.audio) { AudioSettings() }
+            Tab("Conta", systemImage: "person.crop.circle", value: SettingsTab.account) { AccountSettings() }
+            Tab("Atualização", systemImage: "arrow.down.circle", value: SettingsTab.updates) { UpdateSettings(updater: updater) }
         }
         .formStyle(.grouped)
         .frame(width: 480, height: 330)

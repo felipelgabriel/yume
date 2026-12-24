@@ -95,6 +95,7 @@ struct Lyrics: Equatable { var text: String; var source: String }
 @MainActor @Observable
 final class AppModel {
     let engine: WebEngine
+    let updater = Updater()
     var playback = Playback()
     var queue: [QueueEntry] = []
     /// `nil` enquanto a sessão ainda está sendo verificada.

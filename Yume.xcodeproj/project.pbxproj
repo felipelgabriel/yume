@@ -5,6 +5,23 @@
 	};
 	"objectVersion" = "77";
 	"objects" = {
+		"C10000000000000000000001" = {
+			"isa" = "XCRemoteSwiftPackageReference";
+			"repositoryURL" = "https://github.com/sparkle-project/Sparkle";
+			"requirement" = {
+				"kind" = "exactVersion";
+				"version" = "2.11.1";
+			};
+		};
+		"C10000000000000000000002" = {
+			"isa" = "XCSwiftPackageProductDependency";
+			"package" = "C10000000000000000000001";
+			"productName" = "Sparkle";
+		};
+		"C10000000000000000000003" = {
+			"isa" = "PBXBuildFile";
+			"productRef" = "C10000000000000000000002";
+		};
 		"B10000000000000000000001" = {
 			"isa" = "PBXFileReference";
 			"explicitFileType" = "wrapper.app-extension";
@@ -63,8 +80,8 @@
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"INFOPLIST_FILE" = "YumeWidget/Info.plist";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "Yume";
-				"MARKETING_VERSION" = "0.2";
-				"CURRENT_PROJECT_VERSION" = "5";
+				"MARKETING_VERSION" = "0.3";
+				"CURRENT_PROJECT_VERSION" = "6";
 				"CODE_SIGN_ENTITLEMENTS" = "YumeWidget/YumeWidget.entitlements";
 				"ENABLE_HARDENED_RUNTIME" = "NO";
 				"SKIP_INSTALL" = "YES";
@@ -84,8 +101,8 @@
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"INFOPLIST_FILE" = "YumeWidget/Info.plist";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "Yume";
-				"MARKETING_VERSION" = "0.2";
-				"CURRENT_PROJECT_VERSION" = "5";
+				"MARKETING_VERSION" = "0.3";
+				"CURRENT_PROJECT_VERSION" = "6";
 				"CODE_SIGN_ENTITLEMENTS" = "YumeWidget/YumeWidget.entitlements";
 				"ENABLE_HARDENED_RUNTIME" = "YES";
 				"SKIP_INSTALL" = "YES";
@@ -176,6 +193,7 @@
 			"isa" = "PBXFileSystemSynchronizedBuildFileExceptionSet";
 			"membershipExceptions" = (
 				"Yume.entitlements",
+				"Info.plist",
 			);
 			"target" = "A10000000000000000000001";
 		};
@@ -265,8 +283,9 @@
 				"PRODUCT_NAME" = "$(TARGET_NAME)";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "app.sintonia.mac";
 				"GENERATE_INFOPLIST_FILE" = "YES";
-				"MARKETING_VERSION" = "0.2";
-				"CURRENT_PROJECT_VERSION" = "5";
+				"INFOPLIST_FILE" = "Yume/Info.plist";
+				"MARKETING_VERSION" = "0.3";
+				"CURRENT_PROJECT_VERSION" = "6";
 				"CODE_SIGN_ENTITLEMENTS" = "Yume/Yume.entitlements";
 				"ENABLE_HARDENED_RUNTIME" = "NO";
 				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.music";
@@ -285,8 +304,9 @@
 				"PRODUCT_NAME" = "$(TARGET_NAME)";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "app.sintonia.mac";
 				"GENERATE_INFOPLIST_FILE" = "YES";
-				"MARKETING_VERSION" = "0.2";
-				"CURRENT_PROJECT_VERSION" = "5";
+				"INFOPLIST_FILE" = "Yume/Info.plist";
+				"MARKETING_VERSION" = "0.3";
+				"CURRENT_PROJECT_VERSION" = "6";
 				"CODE_SIGN_ENTITLEMENTS" = "Yume/Yume.entitlements";
 				"ENABLE_HARDENED_RUNTIME" = "YES";
 				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.music";
@@ -349,6 +369,7 @@
 			"isa" = "PBXFrameworksBuildPhase";
 			"buildActionMask" = "2147483647";
 			"files" = (
+				"C10000000000000000000003",
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
@@ -363,6 +384,9 @@
 			"isa" = "PBXNativeTarget";
 			"name" = "Yume";
 			"productName" = "Yume";
+			"packageProductDependencies" = (
+				"C10000000000000000000002",
+			);
 			"productReference" = "A10000000000000000000003";
 			"productType" = "com.apple.product-type.application";
 			"buildConfigurationList" = "A10000000000000000000010";
@@ -451,6 +475,9 @@
 			);
 			"mainGroup" = "A10000000000000000000008";
 			"productRefGroup" = "A10000000000000000000007";
+			"packageReferences" = (
+				"C10000000000000000000001",
+			);
 			"projectDirPath" = "";
 			"projectRoot" = "";
 			"targets" = (

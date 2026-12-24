@@ -12,7 +12,7 @@
 <p align="center">Um cliente nativo do YouTube Music para macOS, feito em SwiftUI.</p>
 
 <p align="center">
-  <a href="dist/Yume.dmg"><b>Baixar o Yume.dmg</b></a>
+  <a href="https://github.com/felipelgabriel/yume/releases/latest/download/Yume.dmg"><b>Baixar o Yume.dmg</b></a>
 </p>
 
 ![Tela inicial do Yume](docs/inicio.png)
@@ -27,6 +27,7 @@
 - **Playlists:** salve as da plataforma, deixe de seguir ou exclua as suas, sempre com confirmação antes de remover.
 - **Miniplayer** flutuante.
 - **Widget** para a mesa, em dois tamanhos, com a música atual e os controles.
+- **Atualizações** pelo próprio app, com as novidades de cada versão.
 - **Aparência:** modo claro, escuro ou do sistema, e cor de destaque à escolha.
 
 ![Busca no Yume](docs/busca.png)
@@ -35,13 +36,17 @@
 
 Requer **macOS 26 ou mais recente**. Funciona em Macs com Apple Silicon e Intel.
 
-1. Baixe o [`Yume.dmg`](dist/Yume.dmg) e abra-o.
+1. Baixe o [`Yume.dmg`](https://github.com/felipelgabriel/yume/releases/latest/download/Yume.dmg) e abra-o.
 2. Arraste o **Yume** para a pasta **Applications**.
 3. Abra o Yume e clique em **Entrar com o Google**.
 
 ### Widget
 
 Com o Yume já aberto uma vez, clique com o botão direito na mesa, escolha **Editar Widgets** e procure por **Yume**. Os controles funcionam enquanto o app estiver aberto.
+
+### Atualizações
+
+A partir da versão 0.3, o Yume busca versões novas uma vez por dia. Em **Ajustes → Atualização** você vê as novidades e atualiza com um clique, ou deixa a instalação automática. Cada versão é assinada, e o app recusa arquivos alterados. Quem usa a 0.2 ou anterior precisa baixar o DMG uma última vez.
 
 ### Se o macOS bloquear a abertura
 
@@ -65,7 +70,7 @@ O app não é notarizado pela Apple, então o macOS pode avisar que não consegu
 
 ## Privacidade
 
-O login é feito na página do Google, aberta dentro do app. O Yume não vê sua senha e não tem servidor próprio: ele conversa com o YouTube Music e com os endereços do Google que o site usa. A sessão fica guardada no seu Mac.
+O login é feito na página do Google, aberta dentro do app. O Yume não vê sua senha e não tem servidor próprio: ele conversa com o YouTube Music, com os endereços do Google que o site usa e com o GitHub, para buscar atualizações. A sessão fica guardada no seu Mac.
 
 ## Limitações
 
@@ -91,6 +96,16 @@ xcodebuild -project Yume.xcodeproj -scheme Yume -configuration Release build
 
 Os testes (⌘U) incluem verificações no site real, sem login e com volume zero, por isso precisam de internet.
 
+## Publicar uma versão
+
+Escreva as novidades em `notas/0.4.md`, uma por linha, e rode:
+
+```bash
+scripts/publicar.sh preparar 0.4
+```
+
+Teste, faça o commit e publique com `scripts/publicar.sh enviar 0.4`. A assinatura usa a chave `yume`, guardada nas Chaves do Mac de quem publica.
+
 ## Estrutura
 
 | Pasta | Conteúdo |
@@ -100,8 +115,11 @@ Os testes (⌘U) incluem verificações no site real, sem login e com volume zer
 | `YumeWidget` | Widget da mesa |
 | `Shared` | Código usado pelo app e pelo widget |
 | `YumeTests` | Testes de leitura, reprodução e aparência |
+| `scripts`, `notas` | Publicação e novidades de cada versão |
 | `dist` | Instalador |
 
 ## Aviso
+
+As atualizações usam o [Sparkle](https://sparkle-project.org), de código aberto (licença MIT).
 
 Projeto independente, sem vínculo com Google ou YouTube. YouTube Music é marca do Google LLC. As capas nas imagens pertencem aos respectivos donos.

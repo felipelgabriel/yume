@@ -4,17 +4,25 @@ import SwiftUI
 struct YumeApp: App {
     @State private var model = AppModel()
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     var body: some Scene {
         Window("Yume", id: "main") {
             // Durante os testes automáticos o app abre sem tela para não disputar o player.
             if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
-                RootView().environment(model).modifier(Themed())
+                RootView().environment(model).modifier(Themed()).task { model.updater.start() }
             }
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1360, height: 820)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Buscar atualizações…") {
+                    model.updater.tab = .updates
+                    openSettings()
+                    model.updater.check()
+                }
+            }
             CommandMenu("Controles") {
                 Button(model.playback.isPlaying ? "Pausar" : "Reproduzir") { model.togglePlay() }
                     .keyboardShortcut("p", modifiers: .command)
