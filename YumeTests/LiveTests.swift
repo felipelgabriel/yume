@@ -81,7 +81,8 @@ final class LiveTests: XCTestCase {
         let r = try await m.search("Encontros Ao Vivo em Recife Marco Telles")
         let album = try XCTUnwrap(r.sections.flatMap(\.items).first { $0.kind == .album }?.browseID)
         let page = try await m.browse(album), songs = page.sections[0].items
-        XCTAssertTrue(songs.allSatisfy { !$0.artist.contains("Tocou") && $0.album.contains("Tocou") }, "\(songs.map(\.artist))")
+        let plays = WebEngine.language == "pt" ? "Tocou" : "play"
+        XCTAssertTrue(songs.allSatisfy { !$0.artist.contains(plays) && $0.album.contains(plays) }, "\(songs.map(\.artist))")
         print("LIVE artista do álbum: \(page.subtitle)")
         func expect(_ i: Int, _ what: String) async throws {
             try await wait(what) { m.playback.videoID == songs[i].videoID && m.playback.index == i }

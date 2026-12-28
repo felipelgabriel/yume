@@ -23,10 +23,10 @@ struct Playback: Equatable {
         case "141": "AAC 256 kbps"
         case "774": "Opus 256 kbps"
         case "140": "AAC 128 kbps"
-        case "251": "Opus até 160 kbps"
+        case "251": String(localized: "Opus até 160 kbps")
         case "250": "Opus 70 kbps"
-        case "249", "139": "Qualidade baixa"
-        default: "Formato \(itag)"
+        case "249", "139": String(localized: "Qualidade baixa")
+        default: String(localized: "Formato \(itag)")
         }
     }
 
@@ -55,10 +55,10 @@ enum SidebarItem: Hashable {
 
     var title: String {
         switch self {
-        case .nowPlaying: "Tocando agora"
-        case .home: "Início"; case .explore: "Explorar"; case .library: "Biblioteca"; case .search: "Buscar"
-        case .liked: "Músicas curtidas"; case .songs: "Músicas"; case .albums: "Álbuns"; case .artists: "Artistas"
-        case .playlists: "Playlists"; case .history: "Histórico"; case .uploads: "Enviadas por mim"
+        case .nowPlaying: String(localized: "Tocando agora")
+        case .home: String(localized: "Início"); case .explore: String(localized: "Explorar"); case .library: String(localized: "Biblioteca"); case .search: String(localized: "Buscar")
+        case .liked: String(localized: "Músicas curtidas"); case .songs: String(localized: "Músicas"); case .albums: String(localized: "Álbuns"); case .artists: String(localized: "Artistas")
+        case .playlists: String(localized: "Playlists"); case .history: String(localized: "Histórico"); case .uploads: String(localized: "Enviadas por mim")
         case .playlist(_, let t): t
         }
     }
@@ -260,7 +260,7 @@ final class AppModel {
     func save(_ item: MusicItem) {
         guard let id = item.playlistID else { return }
         run {
-            try self.check(await self.engine.api("like/like", ["target": ["playlistId": id]]), "“\(item.title)” não foi salva")
+            try self.check(await self.engine.api("like/like", ["target": ["playlistId": id]]), String(localized: "“\(item.title)” não foi salva"))
             self.unfollowed.remove(id)
             guard !self.playlists.contains(where: { $0.playlistID == id }) else { return }
             var kept = item
@@ -272,7 +272,7 @@ final class AppModel {
     /// Exclui a playlist própria ou deixa de seguir a de outra pessoa. A tela já pediu a confirmação.
     func remove(_ target: PlaylistRemoval) {
         run {
-            let failure = "“\(target.title)” não foi removida"
+            let failure = String(localized: "“\(target.title)” não foi removida")
             if target.tie == .own {
                 try self.check(await self.engine.api("playlist/delete", ["playlistId": target.id]), failure)
                 self.deleted.insert(target.id)
@@ -304,7 +304,7 @@ final class AppModel {
             let r = try await self.engine.api("browse/edit_playlist",
                 ["playlistId": id, "actions": [["action": "ACTION_ADD_VIDEO", "addedVideoId": video]]])
             if r["status"].string != "STATUS_SUCCEEDED" {
-                throw MusicError.server("a música não foi adicionada a “\(playlist.title)”; ela pode já estar lá ou a playlist não é sua")
+                throw MusicError.server(String(localized: "a música não foi adicionada a “\(playlist.title)”; ela pode já estar lá ou a playlist não é sua"))
             }
         }
     }
@@ -377,7 +377,7 @@ final class AppModel {
     func play(_ page: MusicPage, shuffle: Bool = false) {
         let songs = page.sections.flatMap(\.items).filter { $0.videoID != nil && $0.available }
         guard let song = shuffle ? songs.randomElement() : songs.first, let v = song.videoID else {
-            alert = "Não há músicas disponíveis para tocar aqui."
+            alert = String(localized: "Não há músicas disponíveis para tocar aqui.")
             return
         }
         start(v, page.playlistID ?? song.playlistID ?? "RDAMVM" + v, shuffle: shuffle)

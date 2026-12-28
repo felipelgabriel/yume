@@ -2,7 +2,7 @@ import SwiftUI
 
 enum Theme: String, CaseIterable {
     case system, light, dark
-    var title: String { switch self { case .system: "Automático"; case .light: "Claro"; case .dark: "Escuro" } }
+    var title: String { switch self { case .system: String(localized: "Automático"); case .light: String(localized: "Claro"); case .dark: String(localized: "Escuro") } }
     var icon: String { switch self { case .system: "circle.lefthalf.filled"; case .light: "sun.max"; case .dark: "moon" } }
 
     /// Vale para o app inteiro, inclusive menus, miniplayer e Ajustes.
@@ -18,7 +18,7 @@ enum Theme: String, CaseIterable {
 enum Accent: String, CaseIterable {
     case yume, pink, red, orange, green, blue, purple
     var color: Color { switch self { case .yume: .yumeCrimson; case .pink: .pink; case .red: .red; case .orange: .orange; case .green: .green; case .blue: .blue; case .purple: .purple } }
-    var title: String { switch self { case .yume: "Yume"; case .pink: "Rosa"; case .red: "Vermelho"; case .orange: "Laranja"; case .green: "Verde"; case .blue: "Azul"; case .purple: "Roxo" } }
+    var title: String { switch self { case .yume: String(localized: "Yume"); case .pink: String(localized: "Rosa"); case .red: String(localized: "Vermelho"); case .orange: String(localized: "Laranja"); case .green: String(localized: "Verde"); case .blue: String(localized: "Azul"); case .purple: String(localized: "Roxo") } }
 }
 
 enum SettingsKey {
@@ -88,7 +88,7 @@ private struct AudioSettings: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         Form {
-            LabeledContent("Tocando agora em", value: model.playback.quality ?? "Nada tocando")
+            LabeledContent("Tocando agora em", value: model.playback.quality ?? String(localized: "Nada tocando"))
             Section {
                 Button("Abrir player oficial…") { model.engine.showOfficialPlayer() }
             } footer: {

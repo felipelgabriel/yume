@@ -1,14 +1,14 @@
 #!/bin/zsh
 # Prepara e publica uma versão que os Yume instalados recebem em Ajustes → Atualização.
-#   scripts/publicar.sh preparar 0.4   usa notas/0.4.md e gera dist/Yume.dmg e dist/appcast.xml
+#   scripts/publicar.sh preparar 0.4   usa notas/0.4.md e notas/0.4.en.md e gera dist/Yume.dmg e dist/appcast.xml
 #   scripts/publicar.sh enviar 0.4     depois do commit: envia o código e cria a versão no GitHub
 # A assinatura usa a chave "yume" das Chaves do Mac. Sem ela, os apps instalados recusam a atualização.
 set -euo pipefail
 cd "${0:A:h}/.."
 acao=${1:-} v=${2:-}
 [[ $acao == (preparar|enviar) && $v == <->.<->(|.<->) ]] || { sed -n '3,4p' "$0"; exit 1; }
-notas=notas/$v.md proj=Yume.xcodeproj/project.pbxproj repo=felipelgabriel/yume
-[[ -s $notas ]] || { echo "Escreva as novidades em $notas"; exit 1; }
+notas=notas/$v.md ingles=notas/$v.en.md proj=Yume.xcodeproj/project.pbxproj repo=felipelgabriel/yume
+[[ -s $notas && -s $ingles ]] || { echo "Escreva as novidades em $notas e $ingles"; exit 1; }
 
 if [[ $acao == preparar ]]; then
   atual=$(sed -n 's/.*"MARKETING_VERSION" = "\(.*\)";/\1/p' $proj | head -1)
@@ -37,7 +37,8 @@ if [[ $acao == preparar ]]; then
       <sparkle:version>$build</sparkle:version>
       <sparkle:shortVersionString>$v</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description sparkle:format="plain-text"><![CDATA[$(<$notas)]]></description>
+      <description xml:lang="en" sparkle:format="plain-text"><![CDATA[$(<$ingles)]]></description>
+      <description xml:lang="pt-BR" sparkle:format="plain-text"><![CDATA[$(<$notas)]]></description>
       <enclosure url="https://github.com/$repo/releases/download/v$v/Yume.dmg" $assinatura type="application/octet-stream"/>
     </item>
   </channel>
@@ -49,5 +50,5 @@ else
   [[ -z $(git status --porcelain) ]] || { echo "Há mudanças sem commit."; exit 1; }
   grep -q "<sparkle:shortVersionString>$v<" dist/appcast.xml || { echo "Rode antes: scripts/publicar.sh preparar $v"; exit 1; }
   git push origin main
-  gh release create "v$v" dist/Yume.dmg dist/appcast.xml --repo $repo --target "$(git rev-parse HEAD)" --title "Yume $v" --notes-file $notas
+  gh release create "v$v" dist/Yume.dmg dist/appcast.xml --repo $repo --target "$(git rev-parse HEAD)" --title "Yume $v" --notes "$(<$notas)"$'\n\n**English**\n\n'"$(<$ingles)"
 fi

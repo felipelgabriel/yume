@@ -1,6 +1,8 @@
 import Foundation
 
 enum Parser {
+    private static let results = String(localized: "Resultados")
+
     // MARK: Página
 
     static func page(_ root: JSON, browseID: String? = nil) -> MusicPage {
@@ -73,10 +75,10 @@ enum Parser {
                 // Na busca cada linha vem na sua própria seção: juntamos as vizinhas.
                 let rows = r["contents"].array.compactMap(item)
                 if rows.isEmpty { collect(r["contents"], into: &page) }
-                else if let last = page.sections.indices.last, page.sections[last].style == .tracks, page.sections[last].title == "Resultados" {
+                else if let last = page.sections.indices.last, page.sections[last].style == .tracks, page.sections[last].title == results {
                     page.sections[last].items += rows
                 } else {
-                    page.sections.append(MusicSection(title: "Resultados", items: rows, style: .tracks))
+                    page.sections.append(MusicSection(title: results, items: rows, style: .tracks))
                 }
             case "sectionListRenderer":
                 collect(r["contents"], into: &page)
@@ -105,7 +107,7 @@ enum Parser {
         apply(run["navigationEndpoint"], to: &top)
         if top.browseID != nil || top.videoID != nil { items.append(top) }
         items += r["contents"].array.compactMap(item)
-        if !items.isEmpty { page.sections.append(MusicSection(title: "Melhor resultado", items: items, style: .tracks)) }
+        if !items.isEmpty { page.sections.append(MusicSection(title: String(localized: "Melhor resultado"), items: items, style: .tracks)) }
     }
 
     private static func more(_ head: JSON) -> Route? {

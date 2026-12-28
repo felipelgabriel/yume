@@ -56,7 +56,7 @@ struct NowPanel: View {
             ForEach(Tab.allCases, id: \.self) { t in
                 Button { tab = t } label: {
                     VStack(spacing: 8) {
-                        Text(t.rawValue).font(.system(size: 13, weight: tab == t ? .semibold : .regular))
+                        Text(LocalizedStringKey(t.rawValue)).font(.system(size: 13, weight: tab == t ? .semibold : .regular))
                             .lineLimit(1).minimumScaleFactor(0.8)
                             .foregroundStyle(tab == t ? .primary : .secondary)
                         Rectangle().fill(tab == t ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary.opacity(0.1)))

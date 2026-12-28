@@ -28,7 +28,7 @@ final class UpdaterTests: XCTestCase {
         u.showUpdaterError(NSError(domain: SUSparkleErrorDomain, code: 3001)) {}
         u.dismissUpdateInstallation()
         guard case .failed(let why) = u.phase else { return XCTFail() }
-        XCTAssertTrue(why.contains("segurança"))
+        XCTAssertTrue(why.contains("segurança") || why.contains("security"))
         u.showDownloadInitiated {}
         XCTAssertEqual(u.phase, .downloading(nil))
         u.showDownloadDidReceiveExpectedContentLength(100)

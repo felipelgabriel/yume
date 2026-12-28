@@ -12,7 +12,7 @@ struct SearchView: View {
             if !filters.isEmpty && !model.query.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack {
-                        chip("Tudo", on: filter == nil) { filter = nil }
+                        chip(String(localized: "Tudo"), on: filter == nil) { filter = nil }
                         ForEach(filters, id: \.self) { f in chip(f.title, on: filter?.title == f.title) { filter = f } }
                     }
                     .padding(.horizontal, 24).padding(.vertical, 10)

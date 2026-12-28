@@ -51,7 +51,7 @@ struct Sidebar: View {
         Rectangle().fill(.primary.opacity(0.12)).frame(height: 1).padding(.horizontal, 10).padding(.vertical, 12)
     }
 
-    private func heading(_ text: String) -> some View {
+    private func heading(_ text: LocalizedStringKey) -> some View {
         Text(text).font(.system(size: 13)).foregroundStyle(.secondary).padding(.leading, 12).padding(.bottom, 4)
     }
 

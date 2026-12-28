@@ -83,13 +83,13 @@ final class Updater: NSObject {
     static func explain(_ error: Error) -> String {
         let e = error as NSError
         let network = ([e] + e.underlyingErrors.map { $0 as NSError }).contains { $0.domain == NSURLErrorDomain }
-        if network { return "Não consegui falar com o GitHub. Confira a internet e tente de novo." }
+        if network { return String(localized: "Não consegui falar com o GitHub. Confira a internet e tente de novo.") }
         guard e.domain == SUSparkleErrorDomain else { return e.localizedDescription }
         switch e.code {
-        case 1000, 1002, 1004, 2001: return "A versão nova não pôde ser baixada do GitHub. Tente de novo mais tarde."
-        case 1003: return "Mova o Yume para a pasta Aplicativos e abra por lá para poder atualizar."
-        case 3000, 3001, 3002: return "O arquivo baixado não passou na conferência de segurança e não foi instalado."
-        case 4012: return "Sem permissão para trocar o app na pasta em que ele está."
+        case 1000, 1002, 1004, 2001: return String(localized: "A versão nova não pôde ser baixada do GitHub. Tente de novo mais tarde.")
+        case 1003: return String(localized: "Mova o Yume para a pasta Aplicativos e abra por lá para poder atualizar.")
+        case 3000, 3001, 3002: return String(localized: "O arquivo baixado não passou na conferência de segurança e não foi instalado.")
+        case 4012: return String(localized: "Sem permissão para trocar o app na pasta em que ele está.")
         default: return e.localizedDescription
         }
     }
@@ -123,7 +123,7 @@ extension Updater: SPUUserDriver {
     func showUpdateNotFoundWithError(_ error: any Error, acknowledgement: @escaping () -> Void) {
         lastCheck = .now
         switch ((error as NSError).userInfo[SPUNoUpdateFoundReasonKey] as? NSNumber)?.int32Value {
-        case SPUNoUpdateFoundReason.systemIsTooOld.rawValue: phase = .failed("Há uma versão nova, mas ela precisa de um macOS mais recente.")
+        case SPUNoUpdateFoundReason.systemIsTooOld.rawValue: phase = .failed(String(localized: "Há uma versão nova, mas ela precisa de um macOS mais recente."))
         default: phase = .upToDate
         }
         acknowledgement()

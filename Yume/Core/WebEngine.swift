@@ -5,9 +5,9 @@ enum MusicError: LocalizedError {
     case notReady, server(String), badResponse
     var errorDescription: String? {
         switch self {
-        case .notReady: "O YouTube Music não respondeu. Verifique sua conexão e tente de novo."
-        case .server(let m): "O YouTube Music recusou o pedido (\(m))."
-        case .badResponse: "O YouTube Music respondeu em um formato inesperado."
+        case .notReady: String(localized: "O YouTube Music não respondeu. Verifique sua conexão e tente de novo.")
+        case .server(let m): String(localized: "O YouTube Music recusou o pedido (\(m)).")
+        case .badResponse: String(localized: "O YouTube Music respondeu em um formato inesperado.")
         }
     }
 }
@@ -18,6 +18,9 @@ enum MusicError: LocalizedError {
 final class WebEngine: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, NSWindowDelegate {
     static let home = URL(string: "https://music.youtube.com/")!
     private static let signIn = URL(string: "https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26next%3Dhttps%253A%252F%252Fmusic.youtube.com%252F")!
+
+    /// O conteúdo do site vem no mesmo idioma das telas do app.
+    static let language = Bundle.main.preferredLocalizations.first?.hasPrefix("pt") == true ? "pt" : "en"
 
     let webView: WKWebView
     private let window: NSWindow
@@ -32,7 +35,7 @@ final class WebEngine: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMes
         // Sem isto o site trata o WebKit do app como navegador sem suporte.
         c.applicationNameForUserAgent = "Version/27.0 Safari/605.1.15"
         c.preferences.inactiveSchedulingPolicy = .none
-        c.userContentController.addUserScript(WKUserScript(source: Bridge.source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        c.userContentController.addUserScript(WKUserScript(source: Bridge.source(language: Self.language), injectionTime: .atDocumentStart, forMainFrameOnly: true))
         webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 1000, height: 720), configuration: c)
         window = NSWindow(contentRect: webView.frame, styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         super.init()
@@ -51,13 +54,13 @@ final class WebEngine: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMes
 
     func showSignIn() {
         signingIn = true
-        window.title = "Entrar com o Google"
+        window.title = String(localized: "Entrar com o Google")
         webView.load(URLRequest(url: Self.signIn))
         present()
     }
 
     func showOfficialPlayer() {
-        window.title = "Player oficial do YouTube Music"
+        window.title = String(localized: "Player oficial do YouTube Music")
         present()
     }
 

@@ -53,7 +53,7 @@ struct Provider: TimelineProvider {
 private extension NowPlayingState {
     static var sample: Self {
         var s = Self()
-        s.title = "Sua música"; s.artist = "Artista"; s.position = 70; s.duration = 200; s.isOpen = true
+        s.title = String(localized: "Sua música"); s.artist = String(localized: "Artista"); s.position = 70; s.duration = 200; s.isOpen = true
         return s
     }
 }

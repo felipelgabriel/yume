@@ -58,7 +58,7 @@ struct NowPlayingView: View {
 
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(p.isAd ? "Anúncio" : p.title).font(.title2.bold()).lineLimit(1).help(p.title).textSelection(.enabled)
+                    Text(p.displayTitle).font(.title2.bold()).lineLimit(1).help(p.title).textSelection(.enabled)
                     Button(p.artist) { model.openArtist(p.artistID, p.artist) }
                         .buttonStyle(.plain).font(.title3).foregroundStyle(.tint).lineLimit(1).disabled(p.artistID.isEmpty)
                     let line = [p.album, p.year ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
@@ -78,7 +78,7 @@ struct NowPlayingView: View {
     private var panelView: some View {
         VStack(spacing: 14) {
             Picker("Painel", selection: $panel) {
-                ForEach(Panel.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(Panel.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
             }
             .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 320)
             switch panel {
@@ -93,9 +93,9 @@ struct NowPlayingView: View {
     private var details: some View {
         let p = model.playback
         let rows: [(String, String)] = [
-            ("Título", p.title), ("Artista", p.artist), ("Álbum", p.album), ("Ano", p.year ?? ""),
-            ("Duração", clock(p.duration)), ("Áudio recebido", p.quality ?? ""), ("Vídeo", p.hasVideo ? "Disponível" : "Não disponível"),
-            ("No YouTube Music", p.extras.filter { $0 != p.year }.joined(separator: "\n")),
+            (String(localized: "Título"), p.title), (String(localized: "Artista"), p.artist), (String(localized: "Álbum"), p.album), (String(localized: "Ano"), p.year ?? ""),
+            (String(localized: "Duração"), clock(p.duration)), (String(localized: "Áudio recebido"), p.quality ?? ""), (String(localized: "Vídeo"), p.hasVideo ? String(localized: "Disponível") : String(localized: "Não disponível")),
+            (String(localized: "No YouTube Music"), p.extras.filter { $0 != p.year }.joined(separator: "\n")),
         ]
         return ScrollView {
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 18, verticalSpacing: 12) {

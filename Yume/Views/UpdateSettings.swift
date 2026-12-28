@@ -49,26 +49,28 @@ struct UpdateSettings: View {
         .padding(.vertical, 4)
     }
 
+    private var version: String { updater.release?.version ?? "" }
+
     private var title: String {
         switch updater.phase {
         case .idle: "Yume \(Updater.current)"
-        case .checking: "Buscando atualizações…"
-        case .upToDate: "O Yume está atualizado"
-        case .available: "Yume \(updater.release?.version ?? "") disponível"
-        case .downloading: "Baixando o Yume \(updater.release?.version ?? "")…"
-        case .preparing: "Preparando a instalação…"
-        case .installing: "Instalando…"
-        case .failed: "Não deu para atualizar"
+        case .checking: String(localized: "Buscando atualizações…")
+        case .upToDate: String(localized: "O Yume está atualizado")
+        case .available: String(localized: "Yume \(version) disponível")
+        case .downloading: String(localized: "Baixando o Yume \(version)…")
+        case .preparing: String(localized: "Preparando a instalação…")
+        case .installing: String(localized: "Instalando…")
+        case .failed: String(localized: "Não deu para atualizar")
         }
     }
 
     private var detail: String {
         switch updater.phase {
         case .idle:
-            if let date = updater.lastCheck { "Última busca: \(date.formatted(date: .abbreviated, time: .shortened))" } else { "Nenhuma busca feita ainda" }
-        case .checking, .upToDate: "Versão \(Updater.current)"
-        case .available: "Você usa a \(Updater.current). A música para e o app reabre sozinho."
-        case .downloading, .preparing, .installing: "O Yume reabre sozinho ao terminar."
+            if let date = updater.lastCheck { String(localized: "Última busca: \(date.formatted(date: .abbreviated, time: .shortened))") } else { String(localized: "Nenhuma busca feita ainda") }
+        case .checking, .upToDate: String(localized: "Versão \(Updater.current)")
+        case .available: String(localized: "Você usa a \(Updater.current). A música para e o app reabre sozinho.")
+        case .downloading, .preparing, .installing: String(localized: "O Yume reabre sozinho ao terminar.")
         case .failed(let reason): reason
         }
     }

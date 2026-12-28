@@ -7,7 +7,7 @@ func clock(_ t: Double) -> String {
 }
 
 extension Playback {
-    var displayTitle: String { isAd ? "Anúncio" : hasTrack ? title : "Nada tocando" }
+    var displayTitle: String { isAd ? String(localized: "Anúncio") : hasTrack ? title : String(localized: "Nada tocando") }
 }
 
 /// Aleatório, anterior, tocar, próxima e repetir.
@@ -35,7 +35,7 @@ struct TransportButtons: View {
         .disabled(!p.hasTrack)
     }
 
-    private func icon(_ name: String, _ label: String, _ action: @escaping () -> Void) -> some View {
+    private func icon(_ name: String, _ label: LocalizedStringKey, _ action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: name).font(.system(size: size * 0.38)).frame(width: 28, height: 28).contentShape(.rect) }
             .buttonStyle(.plain).help(label).accessibilityLabel(label)
     }
@@ -143,9 +143,9 @@ struct VolumeSlider: View {
 struct ToggleIcon: View {
     let icon: String
     let on: Bool
-    let label: String
+    let label: LocalizedStringKey
     let action: () -> Void
-    init(_ icon: String, on: Bool, label: String, action: @escaping () -> Void) {
+    init(_ icon: String, on: Bool, label: LocalizedStringKey, action: @escaping () -> Void) {
         self.icon = icon; self.on = on; self.label = label; self.action = action
     }
     var body: some View {

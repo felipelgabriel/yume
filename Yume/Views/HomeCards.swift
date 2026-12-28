@@ -12,7 +12,7 @@ struct HeroCard: View {
     private let night = Color(.sRGB, red: 0.09, green: 0.06, blue: 0.1)
 
     private var title: String {
-        if item.isPersonalMix, let name = model.account?.firstName { return "Seu Mix, \(name)" }
+        if item.isPersonalMix, let name = model.account?.firstName { return String(localized: "Seu Mix, \(name)") }
         return item.title
     }
 
@@ -21,7 +21,7 @@ struct HeroCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(personal ? "Mix personalizado" : "Em destaque").font(.system(size: 13, weight: .semibold)).foregroundStyle(.tint)
             Text(title).font(.system(size: 34, weight: .bold)).lineLimit(2).minimumScaleFactor(0.7)
-            Text(personal ? "Uma seleção feita especialmente para o seu momento." : item.subtitle)
+            Text(personal ? String(localized: "Uma seleção feita especialmente para o seu momento.") : item.subtitle)
                 .font(.system(size: 15)).foregroundStyle(.white.opacity(0.85)).lineLimit(2)
             Button { model.play(item) } label: {
                 Label(personal ? "Tocar mix" : "Tocar agora", systemImage: "play.fill").font(.system(size: 14, weight: .semibold))

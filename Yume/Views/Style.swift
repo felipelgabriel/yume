@@ -44,7 +44,7 @@ struct YumeLogo: View {
 struct YumeSlider: View {
     @Binding var value: Double
     var range: ClosedRange<Double> = 0...100
-    var label: String
+    var label: LocalizedStringKey
     var onEnd: () -> Void = {}
     @State private var hover = false
     @Environment(\.isEnabled) private var enabled

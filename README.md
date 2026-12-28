@@ -11,6 +11,8 @@
 
 <p align="center">Um cliente nativo do YouTube Music para macOS, feito em SwiftUI.</p>
 
+<p align="center"><b>Português</b> · <a href="README.en.md">English</a></p>
+
 <p align="center">
   <a href="https://github.com/felipelgabriel/yume/releases/latest/download/Yume.dmg"><b>Baixar o Yume.dmg</b></a>
 </p>
@@ -29,6 +31,7 @@
 - **Widget** para a mesa, em dois tamanhos, com a música atual e os controles.
 - **Atualizações** pelo próprio app, com as novidades de cada versão.
 - **Aparência:** modo claro, escuro ou do sistema, e cor de destaque à escolha.
+- **Português e inglês:** o app segue o idioma do Mac.
 
 ![Busca no Yume](docs/busca.png)
 
@@ -98,7 +101,7 @@ Os testes (⌘U) incluem verificações no site real, sem login e com volume zer
 
 ## Publicar uma versão
 
-Escreva as novidades em `notas/0.4.md`, uma por linha, e rode:
+Escreva as novidades em `notas/0.4.md` e, em inglês, em `notas/0.4.en.md`, uma por linha, e rode:
 
 ```bash
 scripts/publicar.sh preparar 0.4
@@ -113,7 +116,7 @@ Teste, faça o commit e publique com `scripts/publicar.sh enviar 0.4`. A assinat
 | `Yume/Core` | Player oficial, ponte com a página, leitura dos dados e estado do app |
 | `Yume/Views` | Telas e componentes em SwiftUI |
 | `YumeWidget` | Widget da mesa |
-| `Shared` | Código usado pelo app e pelo widget |
+| `Shared` | Código e traduções usados pelo app e pelo widget |
 | `YumeTests` | Testes de leitura, reprodução e aparência |
 | `scripts`, `notas` | Publicação e novidades de cada versão |
 | `dist` | Instalador |

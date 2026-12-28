@@ -53,7 +53,7 @@ struct TopBar: View {
         model.path = []
     }
 
-    private func arrow(_ icon: String, _ label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    private func arrow(_ icon: String, _ label: LocalizedStringKey, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon).font(.system(size: 16, weight: .medium)).frame(width: 30, height: 30).contentShape(.rect)
         }

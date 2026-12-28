@@ -137,7 +137,7 @@ struct NowPlayingWidgetView: View {
         .buttonStyle(.plain).accessibilityLabel(state.isPlaying ? "Pausar" : "Reproduzir")
     }
 
-    private func control(_ intent: some AppIntent, _ icon: String, _ label: String, _ size: CGFloat, toggles: Bool = false, on: Bool = false) -> some View {
+    private func control(_ intent: some AppIntent, _ icon: String, _ label: LocalizedStringKey, _ size: CGFloat, toggles: Bool = false, on: Bool = false) -> some View {
         Button(intent: intent) {
             Image(systemName: icon).font(.system(size: size, weight: .semibold))
                 .foregroundStyle(mono ? .white.opacity(on || !toggles ? 1 : 0.5) : on ? Self.crimson : .white).frame(width: 30, height: 30).contentShape(.rect)

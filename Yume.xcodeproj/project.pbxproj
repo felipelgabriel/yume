@@ -80,8 +80,8 @@
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"INFOPLIST_FILE" = "YumeWidget/Info.plist";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "Yume";
-				"MARKETING_VERSION" = "0.3";
-				"CURRENT_PROJECT_VERSION" = "6";
+				"MARKETING_VERSION" = "0.4";
+				"CURRENT_PROJECT_VERSION" = "7";
 				"CODE_SIGN_ENTITLEMENTS" = "YumeWidget/YumeWidget.entitlements";
 				"ENABLE_HARDENED_RUNTIME" = "NO";
 				"SKIP_INSTALL" = "YES";
@@ -101,8 +101,8 @@
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"INFOPLIST_FILE" = "YumeWidget/Info.plist";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "Yume";
-				"MARKETING_VERSION" = "0.3";
-				"CURRENT_PROJECT_VERSION" = "6";
+				"MARKETING_VERSION" = "0.4";
+				"CURRENT_PROJECT_VERSION" = "7";
 				"CODE_SIGN_ENTITLEMENTS" = "YumeWidget/YumeWidget.entitlements";
 				"ENABLE_HARDENED_RUNTIME" = "YES";
 				"SKIP_INSTALL" = "YES";
@@ -238,6 +238,7 @@
 				"SDKROOT" = "macosx";
 				"MACOSX_DEPLOYMENT_TARGET" = "26.0";
 				"SWIFT_VERSION" = "5.0";
+				"SWIFT_EMIT_LOC_STRINGS" = "YES";
 				"CLANG_ENABLE_MODULES" = "YES";
 				"CODE_SIGN_IDENTITY" = "-";
 				"CODE_SIGN_STYLE" = "Automatic";
@@ -257,6 +258,7 @@
 				"SDKROOT" = "macosx";
 				"MACOSX_DEPLOYMENT_TARGET" = "26.0";
 				"SWIFT_VERSION" = "5.0";
+				"SWIFT_EMIT_LOC_STRINGS" = "YES";
 				"CLANG_ENABLE_MODULES" = "YES";
 				"CODE_SIGN_IDENTITY" = "-";
 				"CODE_SIGN_STYLE" = "Automatic";
@@ -284,8 +286,8 @@
 				"PRODUCT_BUNDLE_IDENTIFIER" = "app.sintonia.mac";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"INFOPLIST_FILE" = "Yume/Info.plist";
-				"MARKETING_VERSION" = "0.3";
-				"CURRENT_PROJECT_VERSION" = "6";
+				"MARKETING_VERSION" = "0.4";
+				"CURRENT_PROJECT_VERSION" = "7";
 				"CODE_SIGN_ENTITLEMENTS" = "Yume/Yume.entitlements";
 				"ENABLE_HARDENED_RUNTIME" = "NO";
 				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.music";
@@ -305,8 +307,8 @@
 				"PRODUCT_BUNDLE_IDENTIFIER" = "app.sintonia.mac";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"INFOPLIST_FILE" = "Yume/Info.plist";
-				"MARKETING_VERSION" = "0.3";
-				"CURRENT_PROJECT_VERSION" = "6";
+				"MARKETING_VERSION" = "0.4";
+				"CURRENT_PROJECT_VERSION" = "7";
 				"CODE_SIGN_ENTITLEMENTS" = "Yume/Yume.entitlements";
 				"ENABLE_HARDENED_RUNTIME" = "YES";
 				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.music";
@@ -467,10 +469,11 @@
 				"LastUpgradeCheck" = "2730";
 			};
 			"buildConfigurationList" = "A1000000000000000000000D";
-			"developmentRegion" = "pt-BR";
+			"developmentRegion" = "en";
 			"hasScannedForEncodings" = "0";
 			"knownRegions" = (
 				"pt-BR",
+				"en",
 				"Base",
 			);
 			"mainGroup" = "A10000000000000000000008";

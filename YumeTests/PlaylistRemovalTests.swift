@@ -129,18 +129,18 @@ final class PlaylistRemovalTests: XCTestCase {
         try await wait("confirmação") { win.attachedSheet != nil }
         func buttons(_ v: NSView?) -> [NSButton] { v.map { ($0 as? NSButton).map { [$0] } ?? $0.subviews.flatMap(buttons) } ?? [] }
         let found = buttons(win.attachedSheet?.contentView)
-        XCTAssertEqual(Set(found.map(\.title)), ["Excluir", "Cancelar"])
+        XCTAssertEqual(Set(found.map(\.title)), [String(localized: "Excluir"), String(localized: "Cancelar")])
         var made = try await calls(m)
         XCTAssertEqual(made, [], "pediu a exclusão antes da confirmação")
 
-        found.first { $0.title == "Cancelar" }?.performClick(nil)
+        found.first { $0.title == String(localized: "Cancelar") }?.performClick(nil)
         try await wait("cancelar") { m.removing == nil && win.attachedSheet == nil }
         made = try await calls(m)
         XCTAssertEqual(made, []); XCTAssertEqual(m.playlists.count, 1)
 
         m.removing = PlaylistRemoval(id: id, title: "Teste", tie: .own)
         try await wait("confirmação") { win.attachedSheet != nil }
-        buttons(win.attachedSheet?.contentView).first { $0.title == "Excluir" }?.performClick(nil)
+        buttons(win.attachedSheet?.contentView).first { $0.title == String(localized: "Excluir") }?.performClick(nil)
         try await wait("excluir") { m.playlists.isEmpty }
         made = try await calls(m)
         XCTAssertEqual(made.first, #"playlist/delete {"playlistId":"\#(id)"}"#)

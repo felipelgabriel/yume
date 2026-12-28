@@ -2,7 +2,7 @@
 /// Não lê senhas nem envia cookies para fora da página.
 enum Bridge {
     static let handler = "yume"
-    static let source = #"""
+    static func source(language: String) -> String { #"""
     (() => {
       if (location.host !== 'music.youtube.com' || window.__yume) return;
       const B = window.__yume = { volume: null, shuffleFor: null };
@@ -158,9 +158,10 @@ enum Bridge {
           headers['X-Goog-AuthUser'] = String(ytcfg.get('SESSION_INDEX') ?? 0);
           const page = ytcfg.get('DELEGATED_SESSION_ID'); if (page) headers['X-Goog-PageId'] = page;
         }
+        const context = ytcfg.get('INNERTUBE_CONTEXT');
         const r = await fetch('/youtubei/v1/' + endpoint + '?prettyPrint=false' + (query || ''), {
           method: 'POST', credentials: 'include', headers,
-          body: JSON.stringify({ context: ytcfg.get('INNERTUBE_CONTEXT'), ...body }) });
+          body: JSON.stringify({ context: { ...context, client: { ...context.client, hl: '\#(language)' } }, ...body }) });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return await r.text();
       };
@@ -211,5 +212,5 @@ enum Bridge {
       }
       setInterval(tick, 500);
     })();
-    """#
+    """# }
 }
