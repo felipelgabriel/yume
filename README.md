@@ -122,4 +122,4 @@ Teste, faça o commit e publique com `scripts/publicar.sh enviar 0.4`. A assinat
 
 As atualizações usam o [Sparkle](https://sparkle-project.org), de código aberto (licença MIT).
 
-Projeto independente, sem vínculo com Google ou YouTube. YouTube Music é marca do Google LLC. As capas nas imagens pertencem aos respectivos donos.
+Projeto independente, sem vínculo com Google ou YouTube. YouTube Music é marca do Google LLC. As músicas, os artistas e as capas nas imagens são fictícios.
